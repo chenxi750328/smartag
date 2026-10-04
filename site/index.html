@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>SmartAG 度量</title>
+<style>
+  body{font:14px/1.5 system-ui;margin:24px;color:#223;max-width:900px}
+  h1{font-size:20px} h2{font-size:16px;margin-top:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  .card{border:1px solid #d8e2ee;border-radius:8px;padding:10px 12px;background:#f6f8fb}
+  .card b{display:block;font-size:18px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td,th{border:1px solid #d8e2ee;padding:6px 8px;text-align:left}
+  .warn{background:#fff3f3;border:1px solid #e6b4b4;padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>SmartAG 度量面板</h1>
+<div id="warn" class="warn" hidden></div>
+<div class="grid" id="cards"></div>
+<h2>返工率（按 WO）</h2>
+<table id="rework"><tr><th>WO</th><th>pass</th><th>fail</th><th>返工率</th></tr></table>
+<h2>分档决策</h2>
+<table id="tiers"><tr><th>档位</th><th>次数</th></tr></table>
+<script>
+async function load(){
+  const m = await (await fetch('/api/metrics')).json();
+  const cards = [
+    ['网关请求', m.gateway.requests],
+    ['本地占比', m.gateway.local_share_pct + '%'],
+    ['平均延迟', m.gateway.avg_latency_s + ' s'],
+    ['分档决策', m.classifier.decisions],
+    ['LLM 裁决率', m.classifier.llm_rate_pct + '%'],
+    ['标注集', m.golden_set.labeled + '/' + m.golden_set.total],
+    ['启发式准确率', m.golden_set.heuristic_accuracy_pct == null ? '未标注' : m.golden_set.heuristic_accuracy_pct + '%'],
+    ['校准调用', m.calibration_calls],
+    ['verdict 数', m.verdicts.total]
+  ];
+  document.getElementById('cards').innerHTML = cards.map(([k,v])=>`<div class="card"><b>${v}</b>${k}</div>`).join('');
+  if (m.verdicts.total === 0) {
+    const w = document.getElementById('warn'); w.hidden = false;
+    w.textContent = '没有 verdict —— 任何路由策略都无法被判断好坏。这是当前最大缺口。';
+  }
+  const t = document.getElementById('rework');
+  for (const [wo, fails] of Object.entries(m.verdicts.rework)) {
+    t.insertAdjacentHTML('beforeend', `<tr><td>${wo}</td><td>—</td><td>${fails}</td><td>${fails*100}%</td></tr>`);
+  }
+  const tt = document.getElementById('tiers');
+  for (const [k,v] of Object.entries(m.classifier.tier_dist)) tt.insertAdjacentHTML('beforeend', `<tr><td>${k}</td><td>${v}</td></tr>`);
+}
+load();
+</script>
+</body>
+</html>

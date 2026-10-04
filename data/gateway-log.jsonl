@@ -1,0 +1,6 @@
+{"ts": 1791124509492, "requested_model": "local-flash-next", "route": "local-flash-next", "kind": "local", "latency_s": 5.54, "input_tokens": 61, "output_tokens": 80}
+{"ts": 1791124509622, "requested_model": "deepseek-flash", "route": "deepseek-flash", "kind": "remote", "latency_s": 0.1, "input_tokens": null, "output_tokens": null}
+{"ts": 1791124520888, "requested_model": "deepseek-flash", "route": "deepseek-flash", "kind": "remote", "latency_s": 0.1, "input_tokens": null, "output_tokens": null}
+{"ts": 1791124539187, "requested_model": "deepseek-flash", "route": "deepseek-flash", "kind": "remote", "latency_s": 5.52, "input_tokens": 37, "output_tokens": 60}
+{"ts": 1791125482544, "requested_model": "vc-auto", "route": "local-flash-next", "kind": "local", "latency_s": 5.92, "input_tokens": 56, "output_tokens": 30}
+{"ts": 1791129175620, "wo_id": "R-COG-19", "requested_model": "vc-auto", "route": "deepseek-flash", "tier": "standard", "tier_by": "heuristic-fallback", "kind": "remote", "latency_s": 0.79, "input_tokens": 58, "output_tokens": 40}
