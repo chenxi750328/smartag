@@ -1,0 +1,2 @@
+{"tier":"complex","by":"llm","confidence":0.95,"reason":"complex architecture design across stacks","provider":"deepseek-official","model":"deepseek-v4-pro","ts":1791131459832}
+{"tier":"trivial","by":"heuristic","ambiguous":false,"provider":"strata","model":"qwen3.8-flash-next-q2_0","ts":1791131459833}

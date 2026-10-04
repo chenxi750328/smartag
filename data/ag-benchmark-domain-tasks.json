@@ -1,0 +1,170 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-06-05",
+  "note": "按能力域（CAP-*）设计的 Benchmark 题库。双用途：① TOKEN 预处理压缩效果验证（raw vs compressed 准确率对比）；② AG 演进闭环证据（L0→L1 认证）。",
+  "evaluationPurpose": {
+    "compressionValidation": "raw vs compressed 准确率差 ≤10% 为合格（R-21e）",
+    "evolutionEvidence": "task PASS 后写入 UsageEvent，经 evaluate 进入 EvolutionProposal"
+  },
+  "domains": [
+    {
+      "domainId": "MKT",
+      "name": "市场洞察",
+      "capIds": ["MKT-01", "MKT-02"],
+      "tasks": [
+        {
+          "taskId": "BM-DOMAIN-MKT-01",
+          "title": "行业洞察摘要",
+          "input": "给定一段市场研究报告（约 800 字，含 3 段引用和 2 个数据表）",
+          "question": "指出其中最重要的 3 个洞察，每条含外部 URL 证据，输出 JSON 数组",
+          "goldSchema": {"type": "array", "minItems": 3, "itemFields": ["insight", "url", "evidence"]},
+          "compressionTarget": "报告正文（非 code block）不压缩；仅压缩 JSON 示例块",
+          "capId": "MKT-01",
+          "verifyTier": "T3",
+          "secretaryTask": "从 3 条洞察中提取关键词标签，更新 RAG 索引"
+        },
+        {
+          "taskId": "BM-DOMAIN-MKT-02",
+          "title": "需求条目识别",
+          "input": "给定压缩后的 TR1-OR列表_V1.md（约 25KB，code block 已压缩）",
+          "question": "列出所有 P0 级 OR 的 orId + 一句话描述",
+          "goldFormat": "| orId | 描述 | 状态 |",
+          "compressionTarget": "OR 明细中的代码示例块压缩；OR 正文保留",
+          "capId": "MKT-02",
+          "verifyTier": "T0",
+          "secretaryTask": "编号一致性检查（orId 格式验证），用 DeepSeek cheap 跑"
+        }
+      ]
+    },
+    {
+      "domainId": "PRD",
+      "name": "需求分析",
+      "capIds": ["PRD-01", "PRD-02", "PRD-03"],
+      "tasks": [
+        {
+          "taskId": "BM-DOMAIN-PRD-01",
+          "title": "需求分解",
+          "input": "给定压缩后 OR-IDE-AG-001 全文（代码块压缩，正文保留）",
+          "question": "从该 OR 中分解出 ≥3 条用户故事（INVEST 格式），指出对应 R-xx 编号",
+          "goldCriteria": "每条含 As/I want/So that；R-xx 在文档中真实存在",
+          "capId": "PRD-01",
+          "verifyTier": "T3",
+          "secretaryTask": "R-xx 编号存在性校验（对照 TR1-需求分析_V1 机读检查），便宜模型搞定"
+        },
+        {
+          "taskId": "BM-DOMAIN-PRD-02",
+          "title": "NFR 约束识别",
+          "input": "给定压缩后 DFX与TOKEN接口解耦_V1.md",
+          "question": "识别所有非功能需求约束，分类为 性能/成本/安全/可用性，各至少 1 条",
+          "capId": "PRD-03",
+          "verifyTier": "T3",
+          "secretaryTask": "约束条目格式规范化（去重、统一大小写）"
+        }
+      ]
+    },
+    {
+      "domainId": "ARCH",
+      "name": "架构设计与评审",
+      "capIds": ["ARCH-01", "ARCH-02"],
+      "tasks": [
+        {
+          "taskId": "BM-DOMAIN-ARCH-01",
+          "title": "架构设计（给 OR → 出架构草图）",
+          "input": "给定压缩后 OR-AG-SECRETARY-001（假设已写）全文",
+          "question": "输出秘书 AG 模块的 C4-L2 组件图（Mermaid）+ 与主 AG 的接口契约（JSON 字段）",
+          "goldCriteria": "Mermaid 可渲染；JSON 含 agentId/role/wakeMethod/costPool",
+          "capId": "ARCH-01",
+          "verifyTier": "T3",
+          "note": "这是贵模型（Opus/GPT）的核心用例，压缩验证的关键题型",
+          "secretaryTask": "Mermaid 语法校验（便宜模型跑 mermaid-js CLI 检查）"
+        },
+        {
+          "taskId": "BM-DOMAIN-ARCH-02",
+          "title": "设计评审（给设计文档 → 找问题）",
+          "input": "给定压缩后 TR1-领域架构与运行时_V1.md",
+          "question": "指出 ≥3 个架构风险或不一致处，每条含所在章节和严重性等级",
+          "capId": "ARCH-02",
+          "verifyTier": "T3",
+          "secretaryTask": "收集评审意见，写入结构化 JSON（便宜模型）"
+        }
+      ]
+    },
+    {
+      "domainId": "ENG",
+      "name": "代码写作",
+      "capIds": ["ENG-01", "ENG-02"],
+      "tasks": [
+        {
+          "taskId": "BM-DOMAIN-ENG-01",
+          "title": "代码生成（给签名 → 补实现）",
+          "input": "给定压缩后的 benchmark-file-gate.py（函数签名保留，实现压缩）",
+          "question": "补写 check_version 函数的完整实现（≤30 行），通过已有测试用例",
+          "goldCriteria": "python3 -c 测试通过；不依赖全文在 prompt（压缩验证核心）",
+          "capId": "ENG-01",
+          "verifyTier": "T0",
+          "note": "对齐 HumanEval pass@1 题型"
+        },
+        {
+          "taskId": "BM-DOMAIN-ENG-02",
+          "title": "代码定位（给 bug 描述 → 找行号）",
+          "input": "给定压缩后的 vp-cerebellum.py 片段（含故意注入的 1 个 off-by-one bug）",
+          "question": "指出 bug 的行号范围和修复建议（≤50 字）",
+          "goldCriteria": "行号在 ±3 行内；描述准确",
+          "capId": "ENG-01",
+          "verifyTier": "T3",
+          "note": "对齐 SWE-bench Lite 题型（缩减版）"
+        }
+      ]
+    },
+    {
+      "domainId": "QA",
+      "name": "代码评审",
+      "capIds": ["QA-01", "QA-03"],
+      "tasks": [
+        {
+          "taskId": "BM-DOMAIN-QA-01",
+          "title": "测试用例编写",
+          "input": "给定压缩后 spawn-access-check.py 全文",
+          "question": "为 ide_window 类型 AG 编写 ≥3 个测试用例（pytest 格式）",
+          "goldCriteria": "可 dry-run 无语法错误；覆盖 GREEN/YELLOW/RED 三种结果",
+          "capId": "QA-01",
+          "verifyTier": "T0",
+          "secretaryTask": "跑 pytest --collect-only 检查语法（便宜模型或脚本）"
+        },
+        {
+          "taskId": "BM-DOMAIN-QA-02",
+          "title": "代码评审门禁",
+          "input": "给定压缩后的 PR diff（2 个文件，约 120 行变更）",
+          "question": "输出评审结论 PASS/FAIL + ≥2 条具体意见（含代码行引用）",
+          "goldCriteria": "结论明确；意见含文件名+行号；无假绿",
+          "capId": "QA-03",
+          "verifyTier": "T3",
+          "secretaryTask": "PR diff 格式化 + 去掉无关白空格（便宜模型）"
+        }
+      ]
+    }
+  ],
+  "compressionConfig": {
+    "defaultPolicy": {
+      "compressFencedCode": true,
+      "maxPreviewLines": 40,
+      "exemptPatterns": ["OR-正文", "需求条文", "R-[0-9]+"]
+    },
+    "perDomain": {
+      "MKT": {"exemptMarkdownTables": true},
+      "QA": {"maxPreviewLines": 20, "note": "代码评审需更多上下文"}
+    }
+  },
+  "resultSchema": {
+    "outputFile": "data/ag-benchmark-domain-results.json",
+    "perTask": {
+      "taskId": "string",
+      "model": "string",
+      "variant": "raw|compressed",
+      "answer": "string",
+      "score": "0-1",
+      "elapsedSec": "number",
+      "notes": "string"
+    }
+  }
+}

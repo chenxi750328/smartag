@@ -1,0 +1,61 @@
+{
+  "version": "1.1",
+  "updatedAt": "2026-05-26",
+  "evaluationDimensions": [
+    {"id": "SKILL", "name": "专业技能", "mapsTo": "capabilities[]", "note": "8域32词条CAP"},
+    {"id": "COST", "name": "成本", "metrics": ["costCny", "channelCompliance"]},
+    {"id": "PERF-LAT", "name": "完成延迟", "metrics": ["latencySec", "p95LatencySec"]},
+    {"id": "PERF-THR", "name": "吞吐率", "metrics": ["tasksPerHour", "maxConcurrent"]}
+  ],
+  "domains": [
+    {"id": "GOV", "name": "治理与编排", "priority": "P0"},
+    {"id": "MKT", "name": "市场与对外", "priority": "P0"},
+    {"id": "PRD", "name": "产品与规划", "priority": "P0"},
+    {"id": "ARCH", "name": "架构与设计", "priority": "P1"},
+    {"id": "ENG", "name": "工程交付", "priority": "P0"},
+    {"id": "QA", "name": "质量与合规", "priority": "P0"},
+    {"id": "OPS", "name": "运维与巡检", "priority": "P0"},
+    {"id": "DATA", "name": "数据与类脑", "priority": "P1"}
+  ],
+  "capabilities": [
+    {"id": "GOV-01", "domain": "GOV", "name": "项目编排", "l1": "1次spawn+pm-response", "l2": "契约JSON+3步闭环", "l3": "TR1后零阻塞编排"},
+    {"id": "GOV-02", "domain": "GOV", "name": "会议/CCB纪要", "l1": "1条纪要", "l2": "4周归档", "l3": "CCB决议可追溯"},
+    {"id": "GOV-03", "domain": "GOV", "name": "IPD门禁", "l1": "说出PDCP/TR1顺序", "l2": "门禁脚本PASS摘录", "l3": "误判率<5%"},
+    {"id": "GOV-04", "domain": "GOV", "name": "成本/TOKEN意识", "l1": "声明cap", "l2": "日报告不超cap", "l3": "自动熔断配合"},
+    {"id": "MKT-01", "domain": "MKT", "name": "行业竞品洞察", "l1": "3条含外部URL", "l2": "可进PDCP一节", "l3": "季度复阅机制"},
+    {"id": "MKT-02", "domain": "MKT", "name": "需求条目", "l1": "1条故事", "l2": "5条+验收标准", "l3": "backlog可执行"},
+    {"id": "MKT-03", "domain": "MKT", "name": "推广文案", "l1": "1句", "l2": "短文案A/B", "l3": "渠道适配库"},
+    {"id": "MKT-04", "domain": "MKT", "name": "范围/Charter", "l1": "In/Out一段", "l2": "Charter评审通过", "l3": "变更受控"},
+    {"id": "PRD-01", "domain": "PRD", "name": "需求分解", "l1": "1条用户故事", "l2": "史诗故事树", "l3": "可追溯需求链"},
+    {"id": "PRD-02", "domain": "PRD", "name": "PL里程碑", "l1": "1行里程碑", "l2": "3里程碑甘特", "l3": "基线变更受控"},
+    {"id": "PRD-03", "domain": "PRD", "name": "系统约束NFR", "l1": "1条约束", "l2": "约束表5条", "l3": "架构一致性评审"},
+    {"id": "ARCH-01", "domain": "ARCH", "name": "架构草图", "l1": "文字C4-L1", "l2": "组件+接口", "l3": "TR签字包"},
+    {"id": "ARCH-02", "domain": "ARCH", "name": "跨项评审", "l1": "1条意见", "l2": "TR评审记录", "l3": "跨项目门禁"},
+    {"id": "ENG-01", "domain": "ENG", "name": "代码补丁", "l1": "1文件diff", "l2": "PR+CI green", "l3": "main合并3+"},
+    {"id": "ENG-02", "domain": "ENG", "name": "构建CI", "l1": "1检查项", "l2": "改ci一处", "l3": "流水线稳定7日"},
+    {"id": "ENG-03", "domain": "ENG", "name": "技术文档", "l1": "1段MD", "l2": "完整doc一篇", "l3": "文档即代码评审"},
+    {"id": "ENG-04", "domain": "ENG", "name": "看板Workflow", "l1": "1字段建议", "l2": "JSON字段PR", "l3": "看板生产可用"},
+    {"id": "QA-01", "domain": "QA", "name": "测试用例", "l1": "1条", "l2": "vitest green", "l3": "回归套件维护"},
+    {"id": "QA-02", "domain": "QA", "name": "QA检查项", "l1": "1清单项", "l2": "检查单10项", "l3": "发布门禁清单"},
+    {"id": "QA-03", "domain": "QA", "name": "审批门禁", "l1": "PASS/FAIL1句", "l2": "10次路由一致", "l3": "TR签字20+零误报"},
+    {"id": "QA-04", "domain": "QA", "name": "风险识别", "l1": "1条风险", "l2": "登记3条", "l3": "风险闭环率"},
+    {"id": "OPS-01", "domain": "OPS", "name": "Shell探针", "l1": "1命令输出", "l2": "7日无Sonnet滥用", "l3": "30日100%Shell"},
+    {"id": "OPS-02", "domain": "OPS", "name": "巡检脚本", "l1": "1次摘要", "l2": "30min cron", "l3": "告警闭环"},
+    {"id": "OPS-03", "domain": "OPS", "name": "Infra变更", "l1": "v1禁止", "l2": "M2评估", "l3": "变更单+回滚"},
+    {"id": "DATA-01", "domain": "DATA", "name": "指标定义", "l1": "1数字+说明", "l2": "看板3指标", "l3": "指标驱动决策"},
+    {"id": "DATA-02", "domain": "DATA", "name": "数据探针", "l1": "1探针结果", "l2": "日报7日", "l3": "数据质量SLA"},
+    {"id": "DATA-03", "domain": "DATA", "name": "类脑M0", "l1": "1检查条", "l2": "硬件就绪后", "l3": "类脑M1里程碑"}
+  ],
+  "businessActivities": [
+    {"id": "BA-01", "name": "PDCP概念决策支撑", "dept": "市场部", "priority": "P0"},
+    {"id": "BA-02", "name": "TR1立项包", "dept": "管理部+研发", "priority": "P0"},
+    {"id": "BA-03", "name": "团建TB-001全员微交付", "dept": "全员", "priority": "P0"},
+    {"id": "BA-04", "name": "vcompany仓文档与看板", "dept": "VP+PO", "priority": "P0"},
+    {"id": "BA-05", "name": "质量项目巡检", "dept": "管理部", "priority": "P0"},
+    {"id": "BA-06", "name": "TOKEN成本红线", "dept": "管理部", "priority": "P0"},
+    {"id": "BA-07", "name": "AG设备通道选型", "dept": "市场部", "priority": "P1"},
+    {"id": "BA-08", "name": "团建样板代码", "dept": "研发", "priority": "P0"},
+    {"id": "BA-09", "name": "Workflow字段建议", "dept": "研发", "priority": "P1"},
+    {"id": "BA-10", "name": "类脑Tiger远期", "dept": "研发", "priority": "Out-M1"}
+  ]
+}

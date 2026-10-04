@@ -1,0 +1,450 @@
+[
+  {
+    "ag": "chenfangduan",
+    "file": "/home/cx/.cursor/agents/chenfangduan.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "req",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenfangse",
+    "file": "/home/cx/.cursor/agents/chenfangse.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenfangwu",
+    "file": "/home/cx/.cursor/agents/chenfangwu.md",
+    "old_model": "chenfangwu-2.5-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenfangxian",
+    "file": "/home/cx/.cursor/agents/chenfangxian.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "arch",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenxiaoer",
+    "file": "/home/cx/.cursor/agents/chenxiaoer.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "orchestration",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenxiaoliu",
+    "file": "/home/cx/.cursor/agents/chenxiaoliu.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenxiaoqi",
+    "file": "/home/cx/.cursor/agents/chenxiaoqi.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengchang",
+    "file": "/home/cx/.cursor/agents/chenzhengchang.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengfei",
+    "file": "/home/cx/.cursor/agents/chenzhengfei.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "dev",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhenggu",
+    "file": "/home/cx/.cursor/agents/chenzhenggu.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengluo",
+    "file": "/home/cx/.cursor/agents/chenzhengluo.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "req",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenzhengqi",
+    "file": "/home/cx/.cursor/agents/chenzhengqi.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "arch",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenzhengqiu-flash",
+    "file": "/home/cx/.cursor/agents/chenzhengqiu-flash.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengqiu",
+    "file": "/home/cx/.cursor/agents/chenzhengqiu.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenzhengse",
+    "file": "/home/cx/.cursor/agents/chenzhengse.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "mkt",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengshui",
+    "file": "/home/cx/.cursor/agents/chenzhengshui.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengtian",
+    "file": "/home/cx/.cursor/agents/chenzhengtian.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenzhengyi",
+    "file": "/home/cx/.cursor/agents/chenzhengyi.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengyu",
+    "file": "/home/cx/.cursor/agents/chenzhengyu.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "code-reviewer",
+    "file": "/home/cx/.cursor/agents/code-reviewer.md",
+    "old_model": null,
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "kimi-writer",
+    "file": "/home/cx/.cursor/agents/kimi-writer.md",
+    "old_model": "kimi-k3-max",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vc-wo-checker",
+    "file": "/home/cx/.cursor/agents/vc-wo-checker.md",
+    "old_model": "inherit",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vc-wo-dag-generator",
+    "file": "/home/cx/.cursor/agents/vc-wo-dag-generator.md",
+    "old_model": "inherit",
+    "capability": "orchestration",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vc-wo-orchestrator",
+    "file": "/home/cx/.cursor/agents/vc-wo-orchestrator.md",
+    "old_model": "inherit",
+    "capability": "orchestration",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chen-zhengqi-te",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chen-zhengqi-te.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "arch",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenfangduan",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangduan.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "req",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenfangjin",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangjin.md",
+    "old_model": "claude-sonnet-5-thinking-high",
+    "capability": "dev",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenfangse",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangse.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenfangsi",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangsi.md",
+    "old_model": "claude-sonnet-5-thinking-high",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenfangwu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangwu.md",
+    "old_model": "chenfangwu-2.5-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenfangxian",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangxian.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "arch",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenfangzhu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenfangzhu.md",
+    "old_model": "claude-opus-4-8-thinking-high",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenxiaoer",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenxiaoer.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "orchestration",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenxiaoliu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenxiaoliu.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenxiaoqi",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenxiaoqi.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengchang",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengchang.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengfei",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengfei.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "dev",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhenggong",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhenggong.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhenggu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhenggu.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengluo",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengluo.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "req",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenzhengqi",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengqi.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "arch",
+    "default_tier": "complex",
+    "route_hint": "deepseek-pro"
+  },
+  {
+    "ag": "chenzhengqiu-flash",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengqiu-flash.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengqiu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengqiu.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenzhengse",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengse.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "mkt",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengshui",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengshui.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengtian",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengtian.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "probe",
+    "default_tier": "trivial",
+    "route_hint": "local-flash-next"
+  },
+  {
+    "ag": "chenzhengxia",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengxia.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengyi",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengyi.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "chenzhengyu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/chenzhengyu.md",
+    "old_model": "composer-2.5-fast",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "code-reviewer",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/code-reviewer.md",
+    "old_model": null,
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "kimi-writer",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/kimi-writer.md",
+    "old_model": "kimi-k3-max",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "qa-chenzhenggu",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/qa-chenzhenggu.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vc-wo-checker",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/vc-wo-checker.md",
+    "old_model": "inherit",
+    "capability": "qa",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vc-wo-dag-generator",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/vc-wo-dag-generator.md",
+    "old_model": "inherit",
+    "capability": "orchestration",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vc-wo-orchestrator",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/vc-wo-orchestrator.md",
+    "old_model": "inherit",
+    "capability": "orchestration",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  },
+  {
+    "ag": "vp-secretary",
+    "file": "/mnt/c/Users/chenx/.cursor/agents/vp-secretary.md",
+    "old_model": "claude-fable-5-thinking-high",
+    "capability": "general",
+    "default_tier": "standard",
+    "route_hint": "deepseek-flash"
+  }
+]
