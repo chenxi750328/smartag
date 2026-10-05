@@ -66,6 +66,17 @@ PASS CLOSURE:       见 closes.jsonl（7 closed / 8 open）
 
 **注**：TR1 当场必须 live 跑 `spec-run.py plan`；失败 = No-Go / 机械拒签。禁止 dry-run/mock 或会前预跑绿顶当场 PASS。
 
+## 5.1 评审批注闭环状态（独立校验 AG 实测，2026-10-06）
+
+| 状态 | 条数 | 编号 |
+|---|---|---|
+| 已闭环 | 10 | 2、4、6、7、8、10、11、13、14、15 |
+| 未闭环 | 5 | 1、3（VP 口径未定）、5（降级契约未实现/未签字）、9（边界值需重复运行确认）、12（裁剪表未签字） |
+
+真源：`/home/cx/dptest/reviews-site/data/closes.jsonl`（append-only，按 `seq` 取最后一条为最新判定）。
+高 severity 未闭环：#5、#12 → `closure-stats.py` exit 1，门禁未通过。
+工单账本：`smartag/data/wo-registry.jsonl` 36 条（open 25 / closed 10 / rejected 1）。
+
 ## 6. 会议纪要与双 AG 讨论
 
 | 议题 | 纪要 | 双 AG | PO 会签 |
