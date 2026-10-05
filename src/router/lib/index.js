@@ -31,6 +31,19 @@ let timer = null;
 function fold(state, event) {
   const t = event && event.type;
   const d = (event && event.data) || {};
+  if (event && event.time) {
+    state.lastActivity = Math.max(state.lastActivity || 0, event.time);
+    state.firstActivity = state.firstActivity ? Math.min(state.firstActivity, event.time) : event.time;
+  }
+  if (t === "session") {
+    // 会话首行：身份与父子关系
+    if (d.parentSession) state.parent = String(d.parentSession).replace(/^session-/, "");
+    if (d.createdAt) state.createdAt = d.createdAt;
+    if (d.delegationDepth != null) state.delegationDepth = d.delegationDepth;
+    if (d.origin) state.origin = d.origin;
+    if (d.type) state.sessionType = d.type;
+    if (d.agentPreset) state.agentPreset = d.agentPreset;
+  }
   if (t === "request/header") {
     const c = (d.header && d.header.config) || {};
     if (c.provider) state.provider = c.provider;
@@ -81,9 +94,13 @@ function seedFromDisk() {
     try { sessions = fs.readdirSync(SESSIONS_ROOT + "/" + cwdDir); } catch { continue; }
     for (const name of sessions) {
       const sid = name.replace(/^session-/, "");
-      const p = SESSIONS_ROOT + "/" + cwdDir + "/" + name + "/session.v4.jsonl.zstd";
-      let raw;
-      try { raw = fs.readFileSync(p); } catch { continue; }
+      const dir = SESSIONS_ROOT + "/" + cwdDir + "/" + name;
+      // 不同版本会话日志文件名不同：v4 与旧版都尝试
+      let raw = null;
+      for (const fn of ["session.v4.jsonl.zstd", "session.jsonl.zstd"]) {
+        try { raw = fs.readFileSync(dir + "/" + fn); break; } catch { /* 换下一个 */ }
+      }
+      if (!raw) continue;
       if (raw.length > 8 * 1024 * 1024) continue; // 超大会话跳过，避免启动开销
       let text;
       try {
@@ -104,11 +121,10 @@ function seedFromDisk() {
       const st = routes.get(sid) || {};
       let n = 0;
       for (const line of text.split("\n")) {
-        if (++n > 400) break;
+        if (++n > 2000) break;
         let e;
         try { e = JSON.parse(line); } catch { continue; }
         fold(st, e);
-        if (st.provider && st.contextWindow) break;
       }
       routes.set(sid, st);
       seeded++;

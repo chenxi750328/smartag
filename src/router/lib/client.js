@@ -137,18 +137,20 @@ window.__ModuleLoader__.load({
         err ? react.createElement("p", { style: { color: "#b33", fontSize: "12px" } }, err) : null,
         react.createElement("table", { style: { width: "100%", borderCollapse: "collapse" } },
           react.createElement("thead", {}, react.createElement("tr", {},
-            ["会话", "类型", "provider", "model", "contextWindow", "maxTokens", "请求", "in / out", "最后更新"].map((h) =>
+            ["会话", "类型", "主会话", "provider", "model", "contextWindow", "maxTokens", "请求", "in / out", "运行时间", "账本刷新"].map((h) =>
               react.createElement("th", { key: h, style: th }, h)))),
           react.createElement("tbody", {}, list.map((r) =>
             react.createElement("tr", { key: r.sessionId },
               react.createElement("td", { style: td }, r.label || r.sessionId.slice(0, 18)),
               react.createElement("td", { style: td }, r.isSubagent ? "子代理" : "主会话"),
+              react.createElement("td", { style: td }, r.parent ? r.parent.slice(0, 12) : "—"),
               react.createElement("td", { style: td }, r.provider || "—"),
               react.createElement("td", { style: td }, r.model || "—"),
               react.createElement("td", { style: td }, fmt(r.contextWindow)),
               react.createElement("td", { style: td }, fmt(r.maxTokens)),
               react.createElement("td", { style: td }, r.requests || 0),
               react.createElement("td", { style: td }, fmt(r.inputTokens) + " / " + fmt(r.outputTokens)),
+              react.createElement("td", { style: td }, r.lastActivity ? timeAgo(r.lastActivity) : "—"),
               react.createElement("td", { style: td }, timeAgo(r.updatedAt)))))));
     }
 
@@ -181,7 +183,7 @@ window.__ModuleLoader__.load({
         open ? react.createElement("div", {
           style: { fontSize: "11px", color: "#445", background: "#fff", border: "1px solid #d8e2ee", borderRadius: "6px", padding: "6px 8px", maxWidth: "420px" }
         }, kids.map((k) => react.createElement("div", { key: k.sessionId, style: { margin: "2px 0" } },
-          (k.label || k.sessionId.slice(0, 12)) + " → " + (k.provider || "—") + " · " + (k.model || "—") + " · " + fmt(k.contextWindow) + " ctx · " + fmt(k.maxTokens) + " out · " + (k.requests || 0) + " req"))) : null);
+          (k.label || k.sessionId.slice(0, 12)) + " → " + (k.provider || "—") + " · " + (k.model || "—") + " · " + fmt(k.contextWindow) + " ctx · " + fmt(k.maxTokens) + " out · " + (k.requests || 0) + " req · 运行 " + (k.lastActivity ? timeAgo(k.lastActivity) : "—")))) : null);
     }
 
     /* ---------- ①c 子代理面板内：composer 链上的路由条 ---------- */
@@ -218,7 +220,9 @@ window.__ModuleLoader__.load({
         react.createElement("strong", { style: { color: "#223" } }, "后端路由"),
         "  ",
         info ? routeText(info) : "未采集（会话未活跃且磁盘回种失败）",
-        info && info.contextInUse ? "  · 上下文占用 " + fmt(info.contextInUse) : "");
+        info && info.contextInUse ? "  · 上下文占用 " + fmt(info.contextInUse) : "",
+        info && info.lastActivity ? "  · 运行 " + timeAgo(info.lastActivity) : "",
+        info && info.parent ? "  · 主会话 " + info.parent.slice(0, 12) : "");
     }
 
     function apply(ctx) {
