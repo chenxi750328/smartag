@@ -1,0 +1,22 @@
+{
+  "schema": "delivery-scope/v1",
+  "projectId": "smartag",
+  "version": "V1R100C10",
+  "note": "凡标 delivered 的必须与架构/schema/registry 一致；未做标 undelivered 或 held，不悄悄缺失（QA 基线 §0）",
+  "items": [
+    {"id": "gateway-route", "kind": "code", "status": "delivered", "archRef": "L5 route-selector", "evidence": "src/gateway/gateway.py; 47 tests"},
+    {"id": "fail-closed-routing", "kind": "code", "status": "delivered", "archRef": "INV-5", "evidence": "resolve_route() 返回 None → 400; 实测 unknown route 拒绝"},
+    {"id": "deterministic-verifier", "kind": "code", "status": "delivered", "archRef": "L5 checker 纯函数", "evidence": "src/engine/verifier.py; 34 tests"},
+    {"id": "artifact-registry-gate", "kind": "code", "status": "delivered", "archRef": "INV-4", "evidence": "shadow→apply→active; 自审批拒绝; 6 tests"},
+    {"id": "calibration-dataset", "kind": "data", "status": "delivered", "archRef": "L4 数据真源", "evidence": "data/cheapest-sufficient.json (30 条)"},
+    {"id": "judge-noise-baseline", "kind": "data", "status": "delivered", "archRef": "度量基线", "evidence": "data/pairwise.jsonl (102 次调用, 一致率 7.7%)"},
+    {"id": "subagent-visibility", "kind": "code", "status": "delivered", "archRef": "L5 health/observability", "evidence": "src/router/; 运行时间+主会话字段"},
+    {"id": "usage-event-emit", "kind": "code", "status": "undelivered", "archRef": "DFX §3", "gap": "字段不符：缺 eventId/business/actor/channel/dfx/traceId/retry"},
+    {"id": "outbox", "kind": "code", "status": "undelivered", "archRef": "§5.3/§5.6", "gap": "未实现 route/start/finish/content/receipt 与 taskId 幂等"},
+    {"id": "contract-yaml", "kind": "data", "status": "undelivered", "archRef": "词典 §5", "gap": "无 data/contracts/active/*.yaml，层/面归属未声明"},
+    {"id": "bom", "kind": "data", "status": "undelivered", "archRef": "§5.2/§13.2.4", "gap": "无 BOM 条目 = 未完成架构"},
+    {"id": "escalation-trigger", "kind": "code", "status": "held", "archRef": "OR-SAG-005", "gap": "须走 dispatch（INV-1），依赖派发层接口"},
+    {"id": "memory-interface", "kind": "interface", "status": "held", "archRef": "未定义", "gap": "vcompany 架构文档未定义记忆接口，需 CCB 定义"},
+    {"id": "neuro-trace-export", "kind": "code", "status": "undelivered", "archRef": "OR-SAG-007", "gap": "接口待定"}
+  ]
+}
