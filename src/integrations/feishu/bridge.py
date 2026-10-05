@@ -13,9 +13,8 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from feishu_client import FeishuClient, FeishuError, CONFIG_FILE  # noqa: E402
+from feishu_client import FeishuClient, FeishuError  # noqa: E402
 from approval_parser import parse_approval  # noqa: E402
-from openclaw_transport import send as openclaw_send, health as openclaw_health  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 REGISTRY = os.path.join(ROOT, "data", "verdict-registry.jsonl")
@@ -73,9 +72,33 @@ def write_verdict(rec):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def push(target, text):
-    """通过 OpenClaw 飞书通道发送（已验证：返回 messageId）。"""
-    return openclaw_send("feishu", "user:" + target, text)
+def push(client, text, title="SmartAG"):
+    """自包含推送：应用 API（直发 → 建会话）→ 群 bot webhook 回退。"""
+    target = client.config.get("target_user")
+    errors = []
+    if target:
+        try:
+            return {"ok": True, "via": "app-api-direct", "resp": client.send_card(target, title, text)}
+        except FeishuError as e:
+            errors.append(("direct", str(e)[:160]))
+        try:
+            chat = client.ensure_chat(target)
+        except FeishuError as e:
+            chat = None
+            errors.append(("chat-create", str(e)[:160]))
+        if chat:
+            try:
+                return {"ok": True, "via": "app-api-chat", "resp": client.send_to_chat(chat, text)}
+            except FeishuError as e:
+                errors.append(("chat", str(e)[:160]))
+    if client.config.get("webhook_url"):
+        try:
+            return {"ok": True, "via": "group-bot-webhook", "resp": client.webhook_send(text)}
+        except FeishuError as e:
+            errors.append(("webhook", str(e)[:160]))
+    return {"ok": False, "errors": dict(errors),
+            "hint": "在飞书开放平台给应用 cli_a97eb73350781bb4 申请 im:chat（或 im:chat:create），"
+                    "或在群里添加自定义 bot 并设置 FEISHU_WEBHOOK_URL"}
 
 
 def manual_verdict(or_id, verdict, actor, reason=""):
@@ -104,20 +127,30 @@ def main():
                                        " ".join(sys.argv[5:])), ensure_ascii=False))
         return 0
     try:
-        config = json.load(open(CONFIG_FILE, encoding="utf-8"))
-    except Exception as e:
+        client = FeishuClient()
+    except FeishuError as e:
         print("config error:", e)
         return 2
-    target = config.get("target_user")
-    if not target:
-        print("target_user 未设置")
-        return 2
     if cmd == "push":
-        print(json.dumps(push(target, build_digest()), ensure_ascii=False))
+        print(json.dumps(push(client, build_digest()), ensure_ascii=False))
     elif cmd == "request":
-        print(json.dumps(push(target, build_request()), ensure_ascii=False))
+        print(json.dumps(push(client, build_request(), title="TR1 评审请求"), ensure_ascii=False))
+    elif cmd == "probe":
+        print(json.dumps(client.probe_permissions(), ensure_ascii=False, indent=1))
+    elif cmd == "doctor":
+        perms = client.probe_permissions()
+        print(json.dumps({
+            "auth": "ok",
+            "target_user": client.config.get("target_user"),
+            "webhook_configured": bool(client.config.get("webhook_url")),
+            "permissions": perms,
+            "blockers": [k for k, v in perms.items() if v != "ok"],
+            "next_action": "给应用申请 im:chat（或 im:chat:create），或配置 FEISHU_WEBHOOK_URL",
+        }, ensure_ascii=False, indent=1))
     elif cmd == "health":
-        print(json.dumps(openclaw_health(), ensure_ascii=False)[:300])
+        print(json.dumps({"ok": bool(client.config.get("app_id")),
+                          "target": client.config.get("target_user"),
+                          "webhook": bool(client.config.get("webhook_url"))}, ensure_ascii=False))
     else:
         print("unknown command", cmd)
         return 1
