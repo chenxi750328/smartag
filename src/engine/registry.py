@@ -37,37 +37,61 @@ def save(reg):
 
 
 def register(reg, artifact: dict) -> dict:
-    """注册门禁：
+    """注册门禁（对齐 vcompany INV-4 / INV-5）：
       1. 必须有 program 路径
-      2. 必须有 tests 且 status == verified
-      3. verified_by != source（不能自证）
+      2. 必须有 tests
+      3. 新 artifact 只能进 shadow，不能直接 active
+      4. active 必须有 approvedBy，且 approvedBy != source（不能自证）
     """
     problems = []
     if not artifact.get("program"):
         problems.append("missing program")
     if not artifact.get("tests"):
         problems.append("missing tests")
-    if artifact.get("status") != "verified":
-        problems.append("status must be verified")
-    if artifact.get("source") == artifact.get("verified_by"):
-        problems.append("self-verification not allowed")
+    if artifact.get("status") not in ("shadow", "active"):
+        problems.append("status must be shadow or active")
+    if artifact.get("status") == "active" and not artifact.get("approvedBy"):
+        problems.append("active requires approvedBy")
+    if artifact.get("approvedBy") and artifact.get("approvedBy") == artifact.get("source"):
+        problems.append("self-approval not allowed (INV-4)")
     if problems:
         reg["events"].append({"ts": time.time(), "action": "register_rejected",
                               "id": artifact.get("id"), "reason": problems})
         save(reg)
         return {"ok": False, "reason": problems}
     reg["artifacts"].append(artifact)
-    reg["events"].append({"ts": time.time(), "action": "register", "id": artifact["id"]})
+    reg["events"].append({"ts": time.time(), "action": "register", "id": artifact["id"],
+                          "status": artifact["status"]})
     save(reg)
     return {"ok": True, "id": artifact["id"]}
+
+
+def apply(reg, artifact_id: str, approver: str) -> dict:
+    """shadow → active。INV-4：演进须人控，AI 提案不自升级。"""
+    art = next((a for a in reg["artifacts"] if a["id"] == artifact_id), None)
+    if not art:
+        return {"ok": False, "reason": "artifact not found"}
+    if art.get("status") == "active":
+        return {"ok": False, "reason": "already active"}
+    if approver == art.get("source"):
+        reg["events"].append({"ts": time.time(), "action": "apply_rejected",
+                              "id": artifact_id, "reason": "self-approval"})
+        save(reg)
+        return {"ok": False, "reason": "self-approval not allowed (INV-4)"}
+    art["status"] = "active"
+    art["approvedBy"] = approver
+    art["version"] = art.get("version", 0) + 1
+    reg["events"].append({"ts": time.time(), "action": "apply", "id": artifact_id, "by": approver})
+    save(reg)
+    return {"ok": True, "id": artifact_id, "version": art["version"]}
 
 
 def run(reg, artifact_id: str, payload: dict) -> dict:
     art = next((a for a in reg["artifacts"] if a["id"] == artifact_id), None)
     if not art:
         return {"ok": False, "reason": "artifact not found"}
-    if art.get("status") != "verified":
-        return {"ok": False, "reason": "artifact not verified; refusing to load"}
+    if art.get("status") != "active":
+        return {"ok": False, "reason": "artifact not active (shadow 不可执行，INV-4)"}
     path = art["program"]
     if not os.path.exists(path):
         return {"ok": False, "reason": "program file missing"}

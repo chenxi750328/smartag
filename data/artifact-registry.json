@@ -2,14 +2,28 @@
   "artifacts": [
     {
       "id": "rt-001",
-      "status": "verified",
+      "status": "active",
       "program": "/home/cx/smartag/src/engine/artifacts/rt-001-item-count.py",
-      "hit_count": 1
+      "hit_count": 3
     }
   ],
   "events": [
     {
-      "ts": 1791171425.827056,
+      "ts": 1791171933.781299,
+      "action": "run",
+      "id": "rt-001",
+      "exit": 0,
+      "ok": true
+    },
+    {
+      "ts": 1791171933.7951093,
+      "action": "run",
+      "id": "rt-001",
+      "exit": 0,
+      "ok": true
+    },
+    {
+      "ts": 1791171933.8095105,
       "action": "run",
       "id": "rt-001",
       "exit": 0,

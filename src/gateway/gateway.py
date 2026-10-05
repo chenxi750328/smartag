@@ -53,6 +53,13 @@ ALIASES = {
     "auto": "vc-auto",
 }
 
+
+def resolve_route(model):
+    """INV-5 fail-closed：未知 model id 返回 None，不回退到默认后端。"""
+    route = ALIASES.get(model, model)
+    return route if route in BACKENDS else None
+
+
 DECISIONS = os.environ.get(
     "GATEWAY_DECISIONS",
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "routing-decisions.jsonl"))
@@ -195,7 +202,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": "bad json: %s" % e})
 
         model = payload.get("model", "vc-auto")
-        route = ALIASES.get(model, model)
+        route = resolve_route(model)
+        if route is None:
+            return self._send(400, {"error": "unknown route: %s" % model, "allowed": sorted(BACKENDS)})
         wo_id = self.headers.get("X-WO-Id") or payload.get("wo_id")
         decision = None
         if route == "vc-auto":
@@ -206,7 +215,9 @@ class Handler(BaseHTTPRequestHandler):
                 m = WO_RE.search(msgs)
                 wo_id = m.group(0) if m else None
         if route not in BACKENDS:
-            route = "local-flash-next"
+            # INV-5 fail-closed：未知路由默认拒，不静默回退
+            return self._send(400, {"error": "unknown route: %s" % route,
+                                    "allowed": sorted(BACKENDS)})
         backend = BACKENDS[route]
 
         body = dict(payload)

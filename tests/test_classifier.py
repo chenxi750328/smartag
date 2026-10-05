@@ -128,5 +128,21 @@ class TestConstraints(unittest.TestCase):
         self.assertFalse(r["passed"])
 
 
+class TestFailClosedRouting(unittest.TestCase):
+    """INV-5：未知路由默认拒，不静默回退。"""
+
+    def test_known_model_resolves(self):
+        self.assertEqual(gateway.resolve_route("deepseek-v4-pro"), "deepseek-pro")
+        self.assertEqual(gateway.resolve_route("vc-auto"), "vc-auto")
+
+    def test_unknown_model_is_rejected(self):
+        self.assertIsNone(gateway.resolve_route("gpt-99"))
+        self.assertIsNone(gateway.resolve_route(""))
+
+    def test_alias_resolution(self):
+        self.assertEqual(gateway.resolve_route("auto"), "vc-auto")
+        self.assertEqual(gateway.resolve_route("qwen3.8:27b-96k"), "local-27b")
+
+
 if __name__ == "__main__":
     unittest.main()
