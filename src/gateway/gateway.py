@@ -53,10 +53,12 @@ ALIASES = {
     "auto": "vc-auto",
 }
 
-DECISIONS = os.environ.get("GATEWAY_DECISIONS", "/home/cx/dptest/reviews-site/data/routing-decisions.jsonl")
+DECISIONS = os.environ.get(
+    "GATEWAY_DECISIONS",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "routing-decisions.jsonl"))
 DESIGN_VERBS = re.compile(r"\b(architect|design|refactor|debug|analyze|analyse|evaluate|trace|root cause|audit)\b"
                           r"|跨模块|架构|重构|根因|评审|追溯|设计", re.I)
-WO_RE = re.compile(r"\b(R-COG-\d+|WO-[A-Z]+-\d+|WO-\d+)\b", re.I)
+WO_RE = re.compile(r"\b(R-COG-\d+|WO-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b", re.I)
 TIER_ROUTE = {"trivial": "local-flash-next", "standard": "deepseek-flash", "complex": "deepseek-pro"}
 CLASS_RUBRIC = ("Classify the task: trivial = one command/probe/fact lookup; complex = cross-module design, "
                 "architecture, multi-file debugging, long-document synthesis, multi-hop reasoning; standard = "
@@ -92,12 +94,16 @@ def llm_tier(text):
     return json.loads(m[0])
 
 
-def decide_route(messages):
-    text = " ".join(str(m.get("content", "")) for m in messages)
-    # 分档只看任务本体：剥离注入的 runtime context / system-reminder，否则长度虚高
+def strip_context(text):
+    """分档只看任务本体：剥离注入的 runtime context / system-reminder，否则长度虚高。"""
     text = re.sub(r"<system-reminder>[\s\S]*?</system-reminder>", "", text)
-    text = re.sub(r"Current runtime context\.[\s\S]*?(?=\n\n)", "", text).strip()
-    key = re.sub(r"\s+", " ", text.strip().lower())[:400]
+    text = re.sub(r"Current runtime context\.[\s\S]*?(?=\n\n)", "", text)
+    return text.strip()
+
+
+def decide_route(messages):
+    text = strip_context(" ".join(str(m.get("content", "")) for m in messages))
+    key = re.sub(r"\s+", " ", text.lower())[:400]
     if key in _cache:
         return _cache[key], True
     h = heuristic_tier(text)

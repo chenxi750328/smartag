@@ -51,7 +51,43 @@ python3 src/metrics/cog-verdict-from-git.py --repo <你的项目>
 
 # 5. 审计 WO 是否有验收标准（只读）
 python3 src/metrics/wo-audit.py
+
+# 6. 测试
+python3 -m unittest discover -s tests -v
 ```
+
+## 依赖矩阵
+
+| 组件 | 必需 | 版本 | 说明 |
+|---|---|---|---|
+| `src/gateway/gateway.py` | Python | 3.10+ | 仅标准库（http.server / urllib / json / re） |
+| | 网络 | 可达 `api.deepseek.com` | 远端后端；若走代理需设 `https_proxy` |
+| | 凭据 | `~/.dsh/.credentials.yaml` | DeepSeek key；可用 `DS_KEY_FILE` 覆盖 |
+| | 本地模型 | Strata 或 Ollama 在跑 | `127.0.0.1:8080` / `127.0.0.1:11434` |
+| `src/metrics/cog-golden.py` | `zstd` CLI | 1.4+ | 会话日志是多帧 zstd，Python 3.12 的 zlib 不支持 zstd |
+| | 会话目录 | `~/.dsh-02/sessions` | 可用 `SESSIONS` 环境变量覆盖 |
+| `src/metrics/cog-judge.py` | Python | 3.10+ | 标准库 |
+| `src/metrics/cog-verdict-from-git.py` | `git` | 任意 | 只读 `git log` |
+| `src/metrics/wo-audit.py` | Python | 3.10+ | 只读 WO JSON |
+| `src/router/` | Node | 18+ | 需要全局 `fetch` |
+| | DSH | 0.2 bundle 契约 | host 半 `export { apply }` + `export const inject`；浏览器半经 `window.__ModuleLoader__` |
+| `site/serve.py` | Python | 3.10+ | 标准库 |
+
+环境变量：
+
+| 变量 | 默认 | 作用 |
+|---|---|---|
+| `GATEWAY_PORT` | 8100 | 网关端口 |
+| `GATEWAY_TOKEN_FILE` | `~/.dsh-02/gateway-token` | 鉴权 token 文件（自动生成） |
+| `DS_KEY_FILE` | `~/.dsh/.credentials.yaml` | DeepSeek key 来源 |
+| `GATEWAY_UPSTREAM_PROXY` | 空 | 远端后端代理 |
+| `SMARTAG_PORT` | 8300 | 度量面板端口 |
+
+## 测试
+
+21 个用例，覆盖上下文剥离、分档边界、中文关键词匹配（回归：`\b` 不匹配中文）、WO id 提取、约束解析与条数统计。
+
+已知局限被写成测试而非 bug：`把三个文件里的重复函数合并并更新测试` 会被判 trivial——这是启发式的固有缺陷，也是经验校准存在的原因。
 
 ## 设计原则
 
