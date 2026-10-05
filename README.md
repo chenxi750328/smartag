@@ -101,7 +101,7 @@ python3 -m unittest discover -s tests -v
 - 网关：运行中，三条后端实测通过
 - 校准：30 任务 × 3 后端 = 90 次调用完成 → `data/cheapest-sufficient.json`
 - 分档器：21 个测试用例通过；启发式准确率 63.3%
-- 裁判：已实现并跑 68 次；**单裁判顺序敏感度 86%，不可靠**
+- 裁判：已实现并跑 102 次；**一致率仅 7.7%，单裁判不能作为质量真值**
 - 质量锚点：git `dispatch-check` 里的 PASS/FAIL，返工率 0–80%
 
 ## License
