@@ -1,0 +1,457 @@
+{
+  "generated": "2026-10-05",
+  "method": "同一任务跑 local/flash/pro，最便宜通过验收标准者即档位",
+  "note": "6 条 none-pass 说明机械约束提取不可靠，需盲评裁判补充",
+  "table": [
+    {
+      "id": "G01",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 10.01,
+        "flash": 4.02,
+        "pro": 9.39
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G02",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 11.01,
+        "flash": 4.53,
+        "pro": 7.1
+      },
+      "tokens_out": {
+        "local": 179,
+        "flash": 800,
+        "pro": 522
+      }
+    },
+    {
+      "id": "G03",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 5.73,
+        "flash": 4.42,
+        "pro": 4.31
+      },
+      "tokens_out": {
+        "local": 294,
+        "flash": 800,
+        "pro": 291
+      }
+    },
+    {
+      "id": "G04",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 9.18,
+        "flash": 7.52,
+        "pro": 5.53
+      },
+      "tokens_out": {
+        "local": 362,
+        "flash": 389,
+        "pro": 459
+      }
+    },
+    {
+      "id": "G05",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 13.59,
+        "flash": 1.44,
+        "pro": 10.15
+      },
+      "tokens_out": {
+        "local": 106,
+        "flash": 89,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G06",
+      "measurable": true,
+      "tier": "none-pass",
+      "latency": {
+        "local": 17.03,
+        "flash": 4.99,
+        "pro": 10.29
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G07",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 12.2,
+        "flash": 3.78,
+        "pro": 9.65
+      },
+      "tokens_out": {
+        "local": 723,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G08",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 17.47,
+        "flash": 0.52,
+        "pro": 0.99
+      },
+      "tokens_out": {
+        "local": 51,
+        "flash": 27,
+        "pro": 58
+      }
+    },
+    {
+      "id": "G09",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 7.11,
+        "flash": 2.1,
+        "pro": 8.33
+      },
+      "tokens_out": {
+        "local": 523,
+        "flash": 407,
+        "pro": 620
+      }
+    },
+    {
+      "id": "G10",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 9.35,
+        "flash": 3.57,
+        "pro": 8.09
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G11",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 3.24,
+        "flash": 1.18,
+        "pro": 7.52
+      },
+      "tokens_out": {
+        "local": 103,
+        "flash": 127,
+        "pro": 597
+      }
+    },
+    {
+      "id": "G12",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 2.97,
+        "flash": 0.95,
+        "pro": 2.86
+      },
+      "tokens_out": {
+        "local": 110,
+        "flash": 108,
+        "pro": 167
+      }
+    },
+    {
+      "id": "G13",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 11.66,
+        "flash": 1.24,
+        "pro": 10.91
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 215,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G14",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 2.5,
+        "flash": 4.38,
+        "pro": 9.24
+      },
+      "tokens_out": {
+        "local": 79,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G15",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 1.9,
+        "flash": null,
+        "pro": null
+      },
+      "tokens_out": {
+        "local": 86,
+        "flash": null,
+        "pro": null
+      }
+    },
+    {
+      "id": "G16",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 5.98,
+        "flash": 1.14,
+        "pro": 1.63
+      },
+      "tokens_out": {
+        "local": 129,
+        "flash": 211,
+        "pro": 125
+      }
+    },
+    {
+      "id": "G17",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 22.71,
+        "flash": 1.01,
+        "pro": 2.31
+      },
+      "tokens_out": {
+        "local": null,
+        "flash": 130,
+        "pro": 173
+      }
+    },
+    {
+      "id": "G18",
+      "measurable": true,
+      "tier": "none-pass",
+      "latency": {
+        "local": 10.57,
+        "flash": 5.01,
+        "pro": 9.85
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G19",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 8.92,
+        "flash": 2.25,
+        "pro": 2.25
+      },
+      "tokens_out": {
+        "local": 699,
+        "flash": 401,
+        "pro": 161
+      }
+    },
+    {
+      "id": "G20",
+      "measurable": true,
+      "tier": "none-pass",
+      "latency": {
+        "local": 12.63,
+        "flash": 3.64,
+        "pro": 9.99
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G21",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 12.46,
+        "flash": 1.24,
+        "pro": 10.88
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 260,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G22",
+      "measurable": true,
+      "tier": "none-pass",
+      "latency": {
+        "local": 17.56,
+        "flash": 0.86,
+        "pro": 10.23
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 209,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G23",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 6.01,
+        "flash": 2.43,
+        "pro": 6.11
+      },
+      "tokens_out": {
+        "local": 386,
+        "flash": 148,
+        "pro": 480
+      }
+    },
+    {
+      "id": "G24",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 8.59,
+        "flash": 0.79,
+        "pro": 3.13
+      },
+      "tokens_out": {
+        "local": 428,
+        "flash": 127,
+        "pro": 227
+      }
+    },
+    {
+      "id": "G25",
+      "measurable": true,
+      "tier": "standard",
+      "latency": {
+        "local": 10.04,
+        "flash": 5.78,
+        "pro": 9.14
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 800,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G26",
+      "measurable": true,
+      "tier": "none-pass",
+      "latency": {
+        "local": 4.59,
+        "flash": 3.92,
+        "pro": 9.23
+      },
+      "tokens_out": {
+        "local": 333,
+        "flash": 765,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G27",
+      "measurable": true,
+      "tier": "none-pass",
+      "latency": {
+        "local": 4.14,
+        "flash": 2.31,
+        "pro": 2.13
+      },
+      "tokens_out": {
+        "local": null,
+        "flash": 150,
+        "pro": 164
+      }
+    },
+    {
+      "id": "G28",
+      "measurable": true,
+      "tier": "standard",
+      "latency": {
+        "local": 9.11,
+        "flash": 0.99,
+        "pro": 3.55
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 197,
+        "pro": 370
+      }
+    },
+    {
+      "id": "G29",
+      "measurable": false,
+      "tier": null,
+      "latency": {
+        "local": 10.8,
+        "flash": 0.91,
+        "pro": 11.78
+      },
+      "tokens_out": {
+        "local": 800,
+        "flash": 174,
+        "pro": 800
+      }
+    },
+    {
+      "id": "G30",
+      "measurable": true,
+      "tier": "trivial",
+      "latency": {
+        "local": 9.09,
+        "flash": 0.93,
+        "pro": 7.79
+      },
+      "tokens_out": {
+        "local": 769,
+        "flash": 215,
+        "pro": 800
+      }
+    }
+  ]
+}
