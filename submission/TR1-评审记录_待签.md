@@ -9,7 +9,7 @@
 | 项目 | SmartAG（smartag，独立仓库） |
 | 版本口径 | V1R100C10（待 VP 确认） |
 | 上游锚 | 总裁指令 2026-10-05：建单强制验收标准；推理引擎确定性路径；与陈东类脑模糊边界 |
-| 材料 | `submission/tr1-or-list.json`（8 OR + FT）· `TR1-领域架构与运行时.md` · `TR1-方案备选与成本估算.md` · `runtime-invoke-v1.schema.json` · `delivery-scope.json` · `docs/07-compliance-check.md` |
+| 材料 | `submission/tr1-or-list.json`（8 OR + FT）· `TR1-领域架构与运行时.md` · `TR1-方案备选与成本估算.md` · `TR1-需求分析.md` · `TR1-可靠性异常与重试.md` · `TR1-Workflow反模式自查.md` · `TR1-BOM与契约.yaml` · `TR1-会议纪要与双AG讨论.md` · `runtime-invoke-v1.schema.json` · `delivery-scope.json` · `docs/07-compliance-check.md` |
 
 ## 2. 待评审议题（VP 逐条判定）
 
@@ -27,7 +27,7 @@
 | 项 | 证据 | 可复现命令 |
 |---|---|---|
 | fail-closed 路由 | 未知 model 返回 400 | `curl -X POST .../v1/chat/completions -d '{"model":"gpt-99",...}'` |
-| 确定性验证 | 同一输入恒等结论 | `python3 -m unittest discover -s tests`（47 通过） |
+| 确定性验证 | 同一输入恒等结论 | `python3 -m unittest discover -s tests`（65 通过，实测 2026-10-06） |
 | 演进人控 | 自审批被拒 | `tests/test_registry.py::TestApplyGate` |
 | 裁判不可靠 | 一致率 7.7% | `data/pairwise.jsonl` 102 条 |
 
@@ -35,21 +35,34 @@
 
 | 角色 | 评审意见 | 缺陷记录 | 签字 |
 |---|---|---|---|
-| 陈正孤 `claude-agent`（文档评审） | 待 | `qa-defect-log.py` 待记 | ______ |
+| 独立质检 AG `ipd-qa-reviewer` | 已产出：39 条缺陷，P0 3 条（全部 open） | `data/qa-defect-log.jsonl` · `submission/qa-review-TR1.md` | ______ |
+| 独立建单 AG `ipd-wo-builder` | 已产出：35 条工单，1 条因验收标准缺失被拒绝 | `data/wo-registry.jsonl` | ______ |
+| 独立校验 AG `ipd-verifier` | 已产出：门禁 live 结果 + 15 条闭环核对（7 closed / 8 open） | `data/gate-results.jsonl` · `reviews-site/data/closes.jsonl` | ______ |
+| 陈正孤 `claude-agent`（文档评审） | 待 | — | ______ |
 | 陈方瑟（检查项） | 待 | — | ______ |
 | VP 问责 | 待 | — | ______ |
 
-**未关闭 P0 禁 TR1 Go。**
+**未关闭 P0 禁 TR1 Go。** 当前 P0 = 3 条未关闭 → 该门禁条件**未满足**。
 
-## 5. 机读 gate 待跑
+三条 P0（质检 AG 实测）：
+1. **QA-TR1-001** — vcompany 门禁 ROOT 硬编码，不覆盖 SmartAG 材料；其 PASS 不能证明 SmartAG 齐套。已处置：建立 `smartag/scripts/` 本地门禁。
+2. **QA-TR1-002** — `delivery-scope.json` 状态与文件事实不一致。已处置：补 artifacts / plannedIn / heldUntil，本地门禁 PASS。
+3. **QA-TR2-001** — TR2 分解表 OR 编号↔标题映射与 OR 列表冲突。已处置：`docs/06-TR2-decomposition.md` §0.1 映射修正表；SR 重挂待 WO 执行。
+
+## 5. 机读 gate 结果（live 跑，2026-10-06）
+
+**SmartAG 本地门禁**（`smartag/scripts/`，独立校验 AG live 跑）：
 
 ```
-python3 scripts/qa-baseline-run.py --tier ci          # 未跑
-python3 scripts/spec-verify-tr1-or.py                 # 未跑
-python3 scripts/qa-delivery-scope-check.py            # 未跑
-python3 scripts/spec-run.py plan --write              # 未跑（TR1 当场 live，禁止 dry-run）
-python3 scripts/spec-plan-gate.py --require-planned   # 未跑
+PASS TR1-OR:        ors=8 nine_fields=9 ft_anchors=12
+PASS DELIVERY-SCOPE: delivered=11 undelivered_or_held=5
+PASS RUNTIME-SCHEMA: required=5 props=18
+PASS TESTS:         65 tests OK
+FAIL MINUTES:       会议未召开，结论/签字/会签 21 项占位
+PASS CLOSURE:       见 closes.jsonl（7 closed / 8 open）
 ```
+
+**vcompany 门禁**（只读引用，不覆盖 SmartAG）：4 PASS / 1 MISSING（`dual-ag-minutes-check.py` 不存在）。
 
 **注**：TR1 当场必须 live 跑 `spec-run.py plan`；失败 = No-Go / 机械拒签。禁止 dry-run/mock 或会前预跑绿顶当场 PASS。
 

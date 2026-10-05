@@ -25,6 +25,13 @@
     "persona": {"type": "string"},
     "profile": {"type": "string"},
     "actor": {"type": "string", "description": "执行主体公司身份"},
+    "agentId": {"type": "string", "description": "canonical 冻结字段：被派发的 AG 标识"},
+    "prompt": {"type": "string", "description": "canonical 冻结字段：派发 prompt 原文"},
+    "taskName": {"type": "string", "description": "canonical 冻结字段：任务名（可读）"},
+    "mode": {"type": "string", "enum": ["sync", "async", "shadow", "active"], "description": "canonical 冻结字段：演进模式（INV-4 禁直写 active）"},
+    "timeoutMs": {"type": "integer", "minimum": 0, "description": "canonical 冻结字段：单次调用超时"},
+    "attemptNumber": {"type": "integer", "minimum": 1, "description": "canonical 冻结字段：第几次尝试（DFX 可观测）"},
+    "maxAttempts": {"type": "integer", "minimum": 1, "description": "canonical 冻结字段：重试上限"},
     "tier": {"type": "string", "enum": ["trivial", "standard", "complex", "unknown"]},
     "acceptance": {
       "type": "array",

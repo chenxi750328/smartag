@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""评审批注闭环统计。
+
+真源：
+  /home/cx/dptest/reviews-site/data/annotations.jsonl  批注
+  /home/cx/dptest/reviews-site/data/replies.jsonl      答复
+  /home/cx/dptest/reviews-site/data/closes.jsonl       闭环事件（append-only）
+
+规则：每条批注必须有 disposition + closure_evidence + verified_by_ag，
+且 status=closed。高severity 未闭环 = FAIL。
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+DATA = Path(os.environ.get("REVIEWS_DATA", "/home/cx/dptest/reviews-site/data"))
+
+
+def rows(p: Path) -> list[dict]:
+    if not p.is_file():
+        return []
+    out = []
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line:
+            try:
+                out.append(json.loads(line))
+            except Exception:
+                pass
+    return out
+
+
+def main() -> int:
+    ann = rows(DATA / "annotations.jsonl")
+    closes = rows(DATA / "closes.jsonl")
+    replies = rows(DATA / "replies.jsonl")
+
+    if not ann:
+        print("FAIL 无批注真源")
+        return 1
+
+    by_target = {}
+    for c in closes:
+        key = (c.get("doc"), c.get("target") if c.get("target") is not None else c.get("seq"))
+        by_target.setdefault(key, []).append(c)
+
+    open_high = []
+    open_total = 0
+    closed = 0
+    for a in ann:
+        key = (a.get("doc"), a.get("seq"))
+        cs = by_target.get(key, [])
+        last = cs[-1] if cs else None
+        # 只有显式 status=closed（或 action=close 且无 open 状态）才算闭环；
+        # 缺省不视为闭环，避免「假绿」（校验 AG 已指出此风险）。
+        is_closed = bool(last) and last.get("closure_evidence") and (
+            last.get("status") == "closed"
+            or (last.get("action") == "close" and "status" not in last)
+        )
+        if is_closed:
+            closed += 1
+        else:
+            open_total += 1
+            if a.get("severity") == "高":
+                open_high.append(a.get("seq"))
+
+    print(f"annotations={len(ann)} replies={len(replies)} closed={closed} open={open_total}")
+    if open_high:
+        print(f"FAIL 高severity 未闭环: {open_high}")
+        return 1
+    if open_total:
+        print(f"WARN {open_total} 条未闭环（非高severity）")
+    print("PASS closure")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
