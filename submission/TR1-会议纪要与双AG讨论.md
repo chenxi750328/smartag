@@ -13,17 +13,20 @@
 | M4 | UsageEvent schema 缺口处置 | `data/gateway-log.jsonl` 字段缺失 | QA + VP | ______ | ______ |
 | M5 | TR2 判定表证据勘误 | `annotations.jsonl` seq 2 | 需求席 + QA | ______ | ______ |
 
-## 2. 双 AG 讨论记录
+## 2. 双 AG 讨论记录（已发生的实质分歧，2026-10-06）
 
-要求：两个独立 AG 的实质讨论，不是同一人自问自答。
+要求：两个独立 AG 的实质讨论，不是同一人自问自答。AG A = 撰写席（陈小九），AG B = 独立校验席（`ipd-verifier`），AG C = 独立质检席（`ipd-qa-reviewer`）。三方实测记录落 `data/gate-results.jsonl` / `data/qa-defect-log.jsonl` / `reviews-site/data/closes.jsonl`。
 
-| 议题 | AG A | AG B | 分歧 | 收敛 |
+| 议题 | AG A 立场（实测） | AG B/AG C 立场（实测） | 分歧 | 收敛 |
 |---|---|---|---|---|
-| M1 验收口径 | 陈小九：判定用等效语义已在 VERDICT 自注 | 待独立 AG 复核 | 等效语义是否需先改需求原文 | ______ |
-| M3 L5 接口 | 陈小九：第 5 接口须 CCB 登记 | 待独立 AG 复核 | 是否算「对上接口」 | ______ |
-| M4 UsageEvent | 陈小九：未实现是缺口 | 待独立 AG 复核 | 缺口是否阻断 TR1 Go | ______ |
+| M1 验收口径 | 字面判据实测成立：`grep -cE '记住\|记一笔\|保存记忆\|/remember' smoke-run-9-final.log` = 0，`grep -c '"event":"write"' trace-261003.jsonl` = 2 → 无需等效语义，原 note 撤回 | AG B 复跑一致，但指出「30 轮」vs 冒烟 29 步、`<session-log>` 指向哪个文件未定义；黄金事实文本本身含「记住这条…」字样，若口径选错文件字面判据会命中 >0 | 字面判据是否可直接采用，还是必须先由 VP 定义权威日志文件 | ______ |
+| M2 记忆接口归属 | SmartAG 消费 COG，不自建；`delivery-scope.json` 标 `held`，`heldUntil = CCB 定义记忆接口` | AG C 指出 vcompany 架构文档未定义记忆接口，无接口定义件 | 缺口是否阻断 TR1 Go | ______ |
+| M3 L5 第 5 接口 | 须 CCB 登记，否则接入即违规 | AG C：无登记件、无 guard 脚本（QA-TR1-010） | 是否算「对上接口」 | ______ |
+| M4 UsageEvent | 未实现是缺口，不是偏离 | AG C：实测 `gateway-log.jsonl` 字段不符，缺 eventId/business/actor/channel/dfx/traceId/retry | 缺口是否阻断 TR1 Go | ______ |
+| M5 TR2 判定表证据 | 勘误已发并原失实句已回改（L14/L33） | AG B：`grep -c '三档网格全 0'` 仍命中 1 次，命中为勘误自身引用 → 字面门禁会误判 | 门禁判据应写「正文行命中 = 0」还是字面字符串 | ______ |
+| M6 并发写判据 | 脚本已交付，C1–C4 PASS，exit 0 | AG B 复跑 exit 0；但指出判据字面式 `jq -s 'unique == .'` 本身不成立（jq `unique` = `sort|uniq`），压力轮 delta=201 需按 put/stale 原语分解 | 判据表述是否需 VP 批准回改 | ______ |
 
-**注**：AG B 列留空，因为独立 AG 尚未完成复核。质检 AG 与校验 AG 的产出落 `data/qa-defect-log.jsonl` 与 `data/gate-results.jsonl`。
+**注**：AG A 与 AG B/C 的实测数字一致，分歧集中在**口径与判据表述**，不是数据。结论与签字由 VP 填写。
 
 ## 3. PO 会签
 
