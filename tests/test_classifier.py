@@ -76,6 +76,11 @@ class TestWoExtraction(unittest.TestCase):
         m = gateway.WO_RE.search("执行 WO-DEV-NEURO-F7-PERF 的验收")
         self.assertIsNotNone(m)
 
+    def test_smartag_own_wo(self):
+        m = gateway.WO_RE.search("为 R-SAG-01 实现 artifact 执行门禁")
+        self.assertIsNotNone(m)
+        self.assertEqual(m.group(0), "R-SAG-01")
+
     def test_no_wo(self):
         self.assertIsNone(gateway.WO_RE.search("跑一下探针"))
 

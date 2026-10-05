@@ -58,7 +58,7 @@ DECISIONS = os.environ.get(
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "routing-decisions.jsonl"))
 DESIGN_VERBS = re.compile(r"\b(architect|design|refactor|debug|analyze|analyse|evaluate|trace|root cause|audit)\b"
                           r"|跨模块|架构|重构|根因|评审|追溯|设计", re.I)
-WO_RE = re.compile(r"\b(R-COG-\d+|WO-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b", re.I)
+WO_RE = re.compile(r"\b((?:R|WO)-[A-Z]+(?:-[A-Z0-9]+)+|R-COG-\d+|WO-\d+)\b", re.I)
 TIER_ROUTE = {"trivial": "local-flash-next", "standard": "deepseek-flash", "complex": "deepseek-pro"}
 CLASS_RUBRIC = ("Classify the task: trivial = one command/probe/fact lookup; complex = cross-module design, "
                 "architecture, multi-file debugging, long-document synthesis, multi-hop reasoning; standard = "
