@@ -1,0 +1,33 @@
+{
+  "artifacts": [
+    {
+      "id": "rt-001",
+      "pattern": "输出 ≤N 条（bullet/编号计数）",
+      "program": "src/engine/artifacts/rt-001-item-count.py",
+      "tests": [
+        "tests/test_registry.py::TestRunGate"
+      ],
+      "status": "verified",
+      "source": "chenxiaojiu",
+      "verified_by": "executable-tests",
+      "version": 1,
+      "hit_count": 1,
+      "fail_count": 0
+    }
+  ],
+  "events": [
+    {
+      "ts": 1791171377.4202938,
+      "action": "register",
+      "id": "rt-001",
+      "note": "验证方式是可执行测试，不是 AG 主观判定"
+    },
+    {
+      "ts": 1791171377.4706206,
+      "action": "run",
+      "id": "rt-001",
+      "exit": 0,
+      "ok": true
+    }
+  ]
+}

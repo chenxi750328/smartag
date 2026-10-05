@@ -27,11 +27,18 @@
 ```
 src/gateway/     Cursor 多后端路由网关（一个 URL，多后端，按 model id 路由）
 src/router/      DSH 插件：子代理后端可见性 + route_advice 分档工具
+src/engine/      确定性推理引擎：约束验证 + artifact 注册与执行门禁
 src/metrics/     校准、盲评裁判、verdict 提取、WO 验收审计
-data/            能力 registry、标注集、决策账本、校准结果
-docs/            架构、路由策略、度量方法、AG 编制文档
+data/            能力 registry、标注集、决策账本、校准结果、artifact registry
+docs/            TR1/TR2 + 架构、路由策略、度量方法、推理引擎、AG 编制
 site/            8300 度量面板
+tests/           41 个用例
 ```
+
+## IPD 门材料
+
+- **TR1**：`docs/05-TR1-architecture.md` — 领域架构、adapter、NFR、决策箱、风险
+- **TR2**：`docs/06-TR2-decomposition.md` — 8 个 OR → 11 个 FEATURE → 31 条 SR，每条带可机械验证的验收标准
 
 ## 快速开始
 
@@ -102,6 +109,8 @@ python3 -m unittest discover -s tests -v
 - 校准：30 任务 × 3 后端 = 90 次调用完成 → `data/cheapest-sufficient.json`
 - 分档器：21 个测试用例通过；启发式准确率 63.3%
 - 裁判：已实现并跑 102 次；**一致率仅 7.7%，单裁判不能作为质量真值**
+- 确定性引擎：已实现，41 测试通过；同一输入恒等结论
+- Artifact 门禁：未验证不加载，不能自证
 - 质量锚点：git `dispatch-check` 里的 PASS/FAIL，返工率 0–80%
 
 ## License
