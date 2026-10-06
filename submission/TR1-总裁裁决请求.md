@@ -3,18 +3,25 @@
 > 撰写者：陈小九（ENG INF-03）· 2026-10-06
 > 按 §15 红线：编排者不得自签 verdict。以下 4 项的裁决权在总裁 / 主编（VP） / PO / CCB，本件只列事实与选项。
 
-## 门禁现状（独立校验 AG live 实测，可复算）
+## 门禁现状（独立质检/校验 AG live 实测，可复算，2026-10-06 10:1x）
 
 | 门禁 | 结果 | 命令 |
 |---|---|---|
 | TR1-OR | PASS（8 OR / 9 必填字段 / 12 FT 锚） | `python3 scripts/qa-baseline-run.py --tier ci` |
 | DELIVERY-SCOPE | PASS（11 delivered / 5 held） | 同上 |
 | RUNTIME-SCHEMA | PASS（required 5 / props 18） | 同上 |
-| TESTS | PASS（65） | 同上 |
+| ARCH-DOC-COG | PASS（keywords=11 layers=4） | 同上 |
+| RELIABILITY | PASS（fails=0 warns=4） | 同上 |
+| TR2-DECOMP | PASS（fails=0 warns=0；SR 验收列 16/16 可复算，AR 归属 SR 7/7） | 同上 |
+| REQ-ANALYSIS | PASS（fails=0 warns=1；8 条需求验收列全部可复算） | 同上 |
+| COST-OPTION | PASS（fails=0 warns=2；三方案成本数字未落格） | 同上 |
+| TESTS | PASS | 同上 |
 | MINUTES | **FAIL**（议题 M5 PO 会签未填） | 同上 |
 | CLOSURE | **FAIL**（高 severity 未闭环 [5, 12]） | `python3 scripts/closure-stats.py` |
 
-评审批注闭环：**11 闭环 / 4 未闭环**（真源 `reviews-site/data/closes.jsonl`，按 `seq` 取最后一条）。
+`tier=ci gates=11 failed=2`。两条 FAIL 均不是材料缺口，而是**签字/裁决权限缺口**：MINUTES 需要 PO 会签（会议未召开），CLOSURE 需要总裁/VP 对批注 #5、#12 签字。
+
+评审批注闭环：**11 闭环 / 4 未闭环**（真源 `reviews-site/data/closes.jsonl`，按 `seq` 取最后一条）。未闭环 4 条 = #1、#3、#5、#12，全部需要 VP/总裁/PO 决定，AG 不能自行关闭。
 
 ## 待裁决 4 项
 
