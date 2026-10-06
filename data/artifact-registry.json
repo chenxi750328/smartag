@@ -2,32 +2,47 @@
   "artifacts": [
     {
       "id": "rt-001",
-      "status": "active",
+      "status": "shadow",
       "program": "/home/cx/smartag/src/engine/artifacts/rt-001-item-count.py",
-      "hit_count": 3
+      "hit_count": 3,
+      "tests": "src/engine/artifacts/rt-001-item-count.test.py",
+      "source": "chenxiaojiu",
+      "approvedBy": null,
+      "version": 1,
+      "note": "回退 shadow：原记录手写 JSON 绕过 register() 门禁（INV-3/INV-4）。升 active 需 apply(approver)，approver != source。"
     }
   ],
   "events": [
     {
-      "ts": 1791227538.2575963,
+      "ts": 1791245661.6347654,
       "action": "run",
       "id": "rt-001",
       "exit": 0,
       "ok": true
     },
     {
-      "ts": 1791227538.2724657,
+      "ts": 1791245661.6483223,
       "action": "run",
       "id": "rt-001",
       "exit": 0,
       "ok": true
     },
     {
-      "ts": 1791227538.2881203,
+      "ts": 1791245661.662312,
       "action": "run",
       "id": "rt-001",
       "exit": 0,
       "ok": true
+    },
+    {
+      "ts": 1791246441.951986,
+      "action": "remediation",
+      "id": "rt-001",
+      "reason": "INV-3/INV-4: status was 'active' without approvedBy, written bypassing register()",
+      "before_status": "active",
+      "after_status": "shadow",
+      "tests_passed": true,
+      "by": "chenxiaojiu"
     }
   ]
 }
