@@ -38,6 +38,62 @@ pending → running → green
 3. 降级必须显式：`no_hit` / `timeout` / `budget` 三种降级契约走 P7 trace，不得静默。
 4. 未知 model → 400 fail-closed（INV-5），不得默认兜底。
 
+## 3b. 运行时资源互斥：有实现，但**没有强制**（实测，2026-10-07，可复算）
+
+总裁裁决「Strata 与 27B 互斥」是运行时安全约束。实测现状：
+
+**机制存在，但是人工开关**：
+
+```bash
+ls -la /usr/local/bin/llm-switch
+# lrwxrwxrwx ... /usr/local/bin/llm-switch -> /home/cx/switch_model.sh
+```
+
+脚本头原文：「llm-switch —— 本机大模型一键互斥切换；Strata Flash-Next 256K (8080) <-> Ollama Qwen3.8 27B (16K~256K)；24GB 显存放不下两个，只能二选一」。
+
+复算确认脚本**自身顺序自洽**（`/home/cx/switch_model.sh` L117–130）：
+
+```
+strata)  stop_strata → unload_27b → wait_vram $VRAM_NEED_MIB → start_strata
+27b)     stop_strata → wait_vram 18000 → load_27b (keep_alive:-1)
+off)     stop_strata → unload_27b
+```
+
+**三个真实缺口**：
+
+1. **绕过脚本的启动方不受约束**。实测当前状态就是并存：
+   ```
+   curl -s http://127.0.0.1:11434/api/ps
+     → qwen3.8:27b-128k, expires_at 2319-01-16 (Forever), size_vram 13,907,913,603 B = 13,262 MiB, ctx 131072
+   Strata: GPU 23,993 / 24,564 MiB, free 146 MiB
+   ```
+   没炸是因为 27B 是 30%/70% CPU/GPU 卸载 —— 侥幸，不是设计。成因：外部启动方（`sudo systemctl start strata`）不经过 `llm-switch`。复算 `grep -rcE 'mutex|exclusive|互斥' serve/` = **0**。
+
+2. **脚本自己的显存门槛是 fail-open**（L120）：
+   ```
+   wait_vram "$VRAM_NEED_MIB" || say "  ! 显存不足，仍尝试启动"
+   ```
+   显存不足时只警告仍启动 ⇒ 违反 INV-5。复算：`grep -n '仍尝试启动' /home/cx/switch_model.sh` 命中 1。
+
+3. **`load_27b` 用 `keep_alive:-1` 永久钉住模型**（L79），使模型状态脱离工具控制；而 `unload_27b` 用 `keep_alive:0`（L54）。全文只有这两处 `keep_alive`（`grep -n` 证实）。
+
+**结论（治理含义）**：运行时安全约束不能依赖调用方自觉，必须在 **systemd 层强制**。工单 `WO-TR2-GAP-06`：把 llm-switch 从「人工脚本」升级为「自动裁决/强制」（或在运维清单中明确宣告为人工流程并加机械前置检查）。
+
+可机械复算的验收标准：
+
+| # | 判据 | 复算命令 |
+|---|---|---|
+| ① | 二选一状态下另一后端路由返回 409 或改路由 | 构造 27B 常驻 → 请求 Strata 路由，期望非 200 |
+| ② | 账本落 `backend_mutex` 事件 | `grep -c backend_mutex reviews-site/data/routing-decisions.jsonl` ≥ 1 |
+| ③ | `llm-switch status` 判据与运行时一致（含 GPU 总量对账） | 对比 `llm-switch status` 与 `nvidia-smi` 总量 |
+| ④ | `llm-switch 27b` 后 `expires_at` 不是远期值 | `curl -s http://127.0.0.1:11434/api/ps \| jq -e '.models[].expires_at < (now+86400)'` |
+| ⑤ | `llm-switch strata` 显存不足时**拒绝启动并退出非零** | 构造显存不足 → 退出码 ≠ 0 且 `systemctl is-active strata` 仍 inactive |
+| ⑥ | `strata.service` 有 `ExecStartPre` 守卫：27B 常驻时拒绝启动 | 27B 常驻下 `sudo systemctl start strata` 必须失败并留日志 |
+
+**边界必须写清楚**：⑥ 的守卫若 ollama 未运行，`/api/ps` 返回空 ⇒ 应视为「无冲突」放行，不能误判为拒绝。否则守卫本身成为新的 fail-open/fail-closed 混淆源。
+
+**待授权（不自签）**：`sudo -n systemctl enable strata`（复算判据：`systemctl is-enabled strata` → `enabled` 且 `ls /etc/systemd/system/multi-user.target.wants/ | grep strata` 命中）；ollama `keep_alive` 改为有限值。
+
 ## 4. 可复现验证命令
 
 ```bash
