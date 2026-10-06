@@ -38,6 +38,25 @@
 **后果**：所有 COG TR2/TR3 结论是 harness 级实测，不是宿主端到端实测；HLD §4 是「声明拓扑」。
 **需裁决**：是否在 cordis.patch.yml insert cognition 并重启 3081（会断当前会话）；显存余量已耗尽（常驻 bge-m3 633.2 MiB + nomic 308.2 MiB = 941.4 MiB vs GPU free 938 MiB），是否 unload nomic。
 
+### 5. runtime-invoke 真源冲突（新发现，需裁决冻结版本）
+
+实测两份 schema 并存且**required 字段不一致**：
+
+| 真源 | required | additionalProperties |
+|---|---|---|
+| `/home/cx/vcompany/data/schemas/runtime-invoke-v1.schema.json` | `agentId, prompt, business, traceId` | — |
+| `/home/cx/smartag/submission/runtime-invoke-v1.schema.json` | `taskId, traceId, business, task, actor` | `false` |
+
+两者字段名不同（`agentId/prompt` vs `taskId/task`），且 SmartAG 版 `additionalProperties: false` 会拒绝 vcompany 版字段。TR1 必须指定哪份为冻结真源，否则「契约」无法追溯。
+
+### 6. `scoreThreshold: 0.65` 不是普适「不相关」判据（新发现，需排期）
+
+实测（真 OLLAMA bge-m3，dim 1024）：
+- 黄金集 B 类（**问句 vs 事实**）max cos = **0.4164** → 0.65 档 B=0，成立。
+- 但**陈述句 vs 陈述句**基线 cos 可达 **0.6816**（实测「明朝万历年间张居正推行一条鞭法」vs「吉他琴弦张力与音高成正比关系」= 0.6816 ≥ 0.65）。
+
+⇒ 阈值是否有效取决于 query/record 的句式类型。R-COG-06「不相关不注入」的验收口径需要定义「相关」的测法（当前只有黄金集问句集）。本项只陈述事实，不裁决。
+
 ## 已闭环项（供核对）
 
 2、4、6、7、8、9、10、11、13、14、15 —— 逐条实测命令与结果见 `reviews-site/data/closes.jsonl`（32 条记录，`verified_by_ag = ipd-verifier`）。
