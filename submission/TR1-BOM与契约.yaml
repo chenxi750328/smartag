@@ -5,17 +5,77 @@
 
 ## 1. BOM（物料清单）
 
-| 组件 | 版本 | 来源 | 状态 | 成本口径 |
-|---|---|---|---|---|
-| `src/engine/verifier.py` | 未标 | SmartAG | delivered | 本地，无 API 成本 |
-| `src/gateway/gateway.py` | 未标 | SmartAG | delivered | 本地 |
-| `src/router/` | 未标 | SmartAG | delivered | 路由决策本身无成本 |
-| `subagent-route-bundle` | 0.1 | dptest | delivered | 依赖 `@deepseek-ai/dsh-tools` 0.2.0-rc.2 |
-| `dsh-mobile` | 0.5.5 | 社区（saya-ch, Apache-2.0） | installed | 第三方二进制已移除，仅 UI 适配 |
-| Strata | 0.1.38 | 本地 | 运行中 | 本地推理，RAM 31GiB/35GiB |
-| OLLAMA | serve 11434 | 本地 | 运行中 | 本地 |
-| COG 记忆接口 | 未定义 | COG 项目 | **缺失** | 阻塞 OR-SAG-002 |
-| UsageEvent schema | 未实现 | SmartAG | **缺失** | 阻塞成本审计 |
+> 状态词汇受门禁约束：允许集 `delivered / planned / held / draft`（`qa-bom-check.py` G3）。
+> 「运行中」归 `delivered`（已交付且在跑）；「installed」归 `delivered`（已安装）；「缺失」归 `planned`（未交付，有归属）或 `held`（被外部条件阻塞）。
+
+```yaml
+bom:
+  - id: src/engine/verifier.py
+    type: code
+    version: untagged
+    source: SmartAG
+    status: delivered
+    cost: 本地，无 API 成本
+  - id: src/gateway/gateway.py
+    type: code
+    version: untagged
+    source: SmartAG
+    status: delivered
+    cost: 本地
+  - id: src/router/
+    type: code
+    version: untagged
+    source: SmartAG
+    status: delivered
+    cost: 路由决策本身无成本
+  - id: subagent-route-bundle
+    type: plugin
+    version: "0.1"
+    source: dptest
+    status: delivered
+    cost: 依赖 @deepseek-ai/dsh-tools 0.2.0-rc.2
+  - id: dsh-mobile
+    type: third-party
+    version: "0.5.5"
+    source: 社区（saya-ch, Apache-2.0）
+    status: delivered
+    cost: 第三方二进制已移除，仅 UI 适配
+  - id: strata
+    type: runtime
+    version: "0.1.38"
+    source: 本地
+    status: delivered
+    cost: 本地推理，RAM 31GiB/35GiB
+  - id: ollama
+    type: runtime
+    version: serve-11434
+    source: 本地
+    status: delivered
+    cost: 本地
+  - id: cog-memory-interface
+    type: contract
+    version: undefined
+    source: COG 项目
+    status: held
+    heldUntil: CCB 定义记忆接口（见 delivery-scope.json heldUntil）
+    cost: 阻塞 OR-SAG-002
+  - id: usage-event-schema
+    type: schema
+    version: unimplemented
+    source: SmartAG
+    status: planned
+    plannedIn: TR2
+    cost: 阻塞成本审计
+  - id: attempt-dfx-fields
+    type: schema
+    version: unimplemented
+    source: SmartAG
+    status: planned
+    plannedIn: TR2
+    cost: 阻塞重试/审计追溯
+```
+
+**计数（可复算）**：delivered 7 / planned 2 / held 1 / draft 0，共 10 条。复算 `python3 scripts/qa-bom-check.py`。
 
 **缺口如实列**：COG 记忆接口、UsageEvent schema、`attempt`/`dfx` 字段。
 

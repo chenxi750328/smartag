@@ -23,22 +23,23 @@
 
 评审批注闭环：**11 闭环 / 4 未闭环**（真源 `reviews-site/data/closes.jsonl`，按 `seq` 取最后一条）。未闭环 4 条 = #1、#3、#5、#12，全部需要 VP/总裁/PO 决定，AG 不能自行关闭。
 
-## 待裁决 4 项
+## 待裁决 6 项
 
 ### 1. 批注 #1 / #3 — 验收口径（severity 中）
-**事实**：字面判据实测成立 —— `grep -cE '记住|记一笔|保存记忆|/remember' tools/cog-tr2/smoke/smoke-run-9-final.log` = 0；`grep -c '"event":"write"' tools/cog-tr2/smoke/home-s1/logs/cognition/trace-261003.jsonl` = 2。原「等效语义」note 已撤回（VERDICT-TR2 勘误 9）。
-**未定**：①「30 轮」vs 冒烟 log 29 步；② `<session-log>` 指向哪个文件（smoke log 与 trace 分属两文件）；③ 黄金事实文本本身含「记住这条…」字样，若口径选错文件字面判据会命中 >0。
-**需裁决**：定义权威日志文件与轮次口径，并回写 `docs/ipd/TR1/02-需求分析.md:68`。
+**事实**：字面判据实测成立，且已提供**单文件真源** `tools/cog-tr2/mech/scenario-30-full.log`（103 行 = 30 轮行 + 73 事件行，sha256 `aeb7149ffb87c230bea3cf8409d802b2d4c4ff1cda692f24303d14062434b5fc`；复算 `cat scenario-30-session.log scenario-30-trace.jsonl > scenario-30-full.log`，校验 AG 实测 byte-identical）。同一文件内两半判据同时成立：`grep -c 'step='`=30、禁词 grep=0、`"event":"write"`=30。生成脚本直驱插件 `apply()`，嵌入走真 bge-m3，零 LLM。
+**未定**：需求原文 `docs/ipd/TR1/02-需求分析.md:68` 仍写 `<session-log>`，未登记该真源路径。
+**需裁决**：VP 确认该文件为权威真源并回写需求原文。
+**残留如实记**：run 1 第 1 轮 `skip(reason=timeout)`（嵌入冷启动 255 ms > 200 ms 门）；r2/r3 复跑 0 条 timeout → 冷启动边界未封，属运行时风险不是判据缺口。
 
 ### 2. 批注 #5 — 降级契约（severity 高）
-**事实**：实现已落地并实测 —— `config/cognition.json` 新增 `noHitHintThreshold`(3)/`noHitHintEnabled`(true)；插件写 `logs/cognition/degrade.jsonl`；`tools/cog-tr2/mech/degrade-contract-test.py` **21 PASS / 0 FAIL，exit 0**。契约 §3 A1–A4 逐条覆盖。
-**未定**：① 契约 §5 verdict 签字栏空；② 测试嵌入后端为确定性 mock，真 bge-m3 端到端未跑；③ 生产 `tracePath` 目录不存在（插件未挂 profile）→ 生产尚未实际落盘；④ `consecutiveNoHit` 是进程内状态，跨重启语义未写进契约。
-**需裁决**：契约是否采纳（Go / No-Go）；跨重启 streak 语义是否纳入 TR3。
+**事实**：实现已落地并**真模型端到端复测** —— `tools/cog-tr2/mech/degrade-contract-real-test.py`（真 OLLAMA 127.0.0.1:11434 / `bge-m3` / dim 1024，无 mock）→ **37 PASS / 0 FAIL，exit 0**（校验 AG live 复跑一致）。契约 §6 写进 streak 语义边界实测：跨进程不合并、跨重启归零、同进程内不同 session 合并计数。
+**未定**：① 契约 §5 verdict 签字栏空；② §6.2 口径 A（进程内，现状）vs 口径 B（持久化到 store 元数据）未裁决；③ 生产 `tracePath` 目录不存在（插件未挂 profile）→ `degrade.jsonl` 生产尚未落盘；④ 真模型冷启动首步仍可能撞 200 ms 门走 `skip(timeout)`，harness 预热只是测试侧规避。
+**需裁决**：契约是否采纳（Go / No-Go）；选口径 A 还是 B（若选 B，需同时定 session 分桶与并发写原子性方案）。
 
 ### 3. 批注 #12 — PDCP 裁剪表（severity 高）
-**事实**：HLD 已覆盖 L1–L4（`docs/cog/HLD-L1-L3.md` §4 为 L4 部署与运行时拓扑，逐条带实测来源）。裁剪表 17 条地基 gate 逐条「适用/不适用 + 裁剪为 + 理由 + 证据路径」。
-**未定**：① 裁剪表签字栏空（该表 §56 明确需总裁 + VP 联签，默认 tier=ci 项不可删）；② G-ARCH-L1 的 REQUIRED 关键词（`L1 域`/`L2 编排`/`L3 运行时 Adapter`/`IRuntimeAdapter`/`invokeAsync`/`runtime-invoke`）在 HLD 中 grep = 0；③ 该 gate 载体是 vcompany monorepo（`ROOT` 硬编码），COG 侧只能按裁剪手跑 —— 即 QA-TR1-001 根因。
-**需裁决**：裁剪是否生效（联签）；COG 是否走独立 gate 定义。
+**事实**：HLD 已覆盖 L1–L4，并新增 §6「Gate 关键词落位」逐条实测；COG 侧门禁 `python3 /home/cx/smartag/scripts/qa-arch-doc-cog.py` → **PASS（keywords=11 layers=4）**。关键词表逐条抄自 `vcompany/scripts/qa-arch-doc-l1.py`（只读）。
+**未定**：① 裁剪表签字栏空（该表明确需总裁 + VP 联签，默认 tier=ci 项不可删）；② 原 gate 本身仍无法对 COG 生效（`ROOT` 硬编码指向 vcompany monorepo）——即 QA-TR1-001 根因，已置 `fixed-verified`，但「COG/SmartAG 走独立 gate 定义」需 VP 承认。
+**需裁决**：裁剪是否生效（联签）；COG/SmartAG 是否走独立 gate 定义。
 
 ### 4. 部署真缺口（新发现，需排期裁决）
 **事实（实测）**：认知插件**未挂到任何宿主 profile**。生效 `/home/cx/.dsh-02/profiles/web/cordis.patch.yml` 只 insert 3 个插件；`grep -rn cognition /home/cx/.dsh-02/profiles/` = 0；`grep -c cognition /home/cx/.dsh-02/web.log` = 0。`plugins/cognition/package.json` 有 `dsh.plugin.name: "cognition"`（有身份、未挂 profile）。

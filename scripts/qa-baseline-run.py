@@ -19,6 +19,8 @@ GATES = [
     ("DELIVERY-SCOPE", "scripts/qa-delivery-scope-check.py"),
     ("RUNTIME-SCHEMA", "scripts/verify-runtime-schema.py"),
     ("ARCH-DOC-COG", "scripts/qa-arch-doc-cog.py"),
+    ("ARCH-DOC-SAG", "scripts/qa-arch-doc-sag.py"),
+    ("BOM", "scripts/qa-bom-check.py"),
     ("MINUTES", "scripts/dual-ag-minutes-check.py"),
     ("TESTS", None),
     ("CLOSURE", "scripts/closure-stats.py"),
