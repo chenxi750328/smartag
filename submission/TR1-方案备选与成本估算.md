@@ -95,15 +95,70 @@ DSH 当日用量：
 
 （附带缺口：该请求设 `max_tokens=150` 实际生成 5719 token，说明 OLLAMA 侧 `max_tokens` 不生效 —— 归入 `WO-TR2-GAP-02` 的 per-request 账本缺失。）
 
-**N 的定义与推导（数值需 VP 定，AG 不自签）**：
+**资源互斥规则（总裁裁决 2026-10-06，可复算）**：
+本机 Strata 与 27B llama-server **互斥** —— 不是内存约束，而是**显存约束**。复算命令：
+
+```
+/usr/lib/wsl/lib/nvidia-smi --query-gpu=memory.total,memory.used,memory.free --format=csv
+curl -s http://127.0.0.1:11434/api/ps
+```
+
+实测：GPU 24,564 MiB；Strata 常驻占用 19,778 MiB（free 4,361 MiB）；`qwen3.8:27b-64k` 加载需 15,224 MiB VRAM（`/api/ps` 的 `size_vram`）。19,778 + 15,224 = 35,002 MiB > 24,564 MiB ⇒ **不能同时加载**。这就是先前 `cudaMalloc failed: out of memory` 的真实原因。
+
+推论：派发层不能把「本地」当作一个池，必须把 Strata 与 27B 当作**两个互斥的本地实例**，选一个常驻，另一个只在显存释放后才可用。复算端点：`http://127.0.0.1:8300/api/resources`。
+
+**N 的定义与推导**：
 - N 是**每个后端实例**的并发会话上限（一个进程 = 一个预算），不是按「本地/远端」笼统配置，也不是按模型名。
-- 上限由**吞吐预算**推导，不是拍脑袋：`N_max = floor(实例聚合 tok/s 天花板 / 每会话最低可用 tok/s)`。
-- 按实测天花板代入：Strata ~100 tok/s；若每会话下限取 25 tok/s（待 VP 定）→ `N_max = 4`，但实测 n=4 时每会话只有 19.4 tok/s，已低于该下限，所以**实际安全值是 3**。若下限取 20 → 5；若下限取 49 → 2。
-- OLLAMA 27B 天花板 11.26 tok/s，低于任何合理下限 → **该实例 N=1，且需要健康探测**（负载下 OOM）。
-- 远端（deepseek-official / cursor）天花板由 API rate limit 决定，与本机资源无关，需分别配置。
-- OLLAMA 27B 天花板 ~12 tok/s，低于任何合理下限 → **该实例不应承载并发会话**，只能串行且需健康探测。
-- 远端（deepseek-official / cursor）天花板由 API rate limit 决定，与本机资源无关，需分别配置。
+- 上限由**吞吐预算**推导：`N_max = floor(实例聚合 tok/s 天花板 / 每会话最低可用 tok/s)`。
+- **Strata**：天花板 ~101 tok/s。若每会话下限取 25 tok/s → 名义 `N_max = 4`；但实测 n=4 时每会话仅 19.4 tok/s，已低于该下限，所以**实际安全值 3**。每会话下限的数值仍需 VP 定。
+- **OLLAMA 27B**：天花板 11.26 tok/s，2 并发直接超时 → **默认 N = 1**（总裁 2026-10-06 裁决：27B 暂时按并发 1 设计）。探针范围限定到 Strata，27B 不再跑并发探针。
+- **远端**（deepseek-official / cursor）天花板由 API rate limit 决定，与本机资源无关，需分别配置。
 - 超限行为必须 fail-closed（退避或改路由到远端），不是静默排队。
 - 派发层目前**没有**并发会话计数与上限：复算 `grep -rcE 'active_sessions|concurrent_sessions|session_limit|SESSION_CAP' src/` = **0**。
-- 工单：`WO-TR2-GAP-01`，`blocked_by: VP 定并发阈值`。
-- 派发层目前**没有**并发会话计数与上限（复算 `grep -rcE 'active_sessions|concurrent_sessions|session_limit|SESSION_CAP' src/` = 0）。
+- 工单：`WO-TR2-GAP-01`，`blocked_by: VP 定并发阈值`（Strata 的每会话下限数值）。
+
+## 本地实例参数 A/B（实测，2026-10-07 01:35–01:40，可复算）
+
+总裁 GO 后由独立 AG 执行，我独立复算 artifacts 确认数字一致。真源：`/mnt/h/runbook/strata-ab/fixed-baseline-int8.json` 与 `fixed-variant-kv-q4.json`。
+
+**方法**：介入式，停生产实例 → 起变体 → 身份校验（`/metrics.engine.kv` 与配置期望值比对）→ 同 prompt、同顺序、同 `max_tokens=400`、n=10 请求。两个相位都是冷启动。停机三重校验：unit 非 active ∧ `:8080` 空闲 ∧ engine 进程消失。
+
+| 指标 | 基线 `--kv int8` | 变体 `--kv q4_0` | 变化 |
+|---|---|---|---|
+| decode p50 | 98.9 | **113.8** | **+15.1%** |
+| decode p95 | 104.4 | 117.0 | +12.1% |
+| prefill p50 | 28.2 | 31.8 | +12.8% |
+| 聚合 tok/s（按实例，总输出÷墙钟） | 89.22 | **100.73** | **+12.9%** |
+| 10 条总墙钟 | 34.53 s | 31.29 s | −9.4% |
+| 首请求墙钟 | 5.43 s | 4.84 s | −10.9% |
+| GPU used | 24,489 MiB | 24,464 MiB | −25 MiB（≈0） |
+| vram free | 0 | 0 | 无变化 |
+
+逐条 decode（10/10 条都更快，不是单点侥幸）：
+
+```
+int8  [108.7, 104.4, 100.6, 98.4, 98.2, 97.0, 99.4, 100.1, 97.7, 75.3]
+q4_0  [114.0, 113.7, 122.4, 117.0, 114.4, 106.5, 115.4, 113.6, 106.2, 82.0]
+```
+
+**最有价值的量：收益发生在主机页锁，不是显存**
+
+| | VmRSS | RssShmem（页锁） | RssAnon | VmSwap | 页锁占比 |
+|---|---|---|---|---|---|
+| 基线 int8 | 29,702 MiB | **27,413 MiB** | 2,128 MiB | 0 | 92.3% |
+| 变体 q4_0 | 28,039 MiB | **25,733 MiB** | 2,147 MiB | 0 | 91.8% |
+| 差 | −1,663 MiB | **−1,680 MiB (−6.1%)** | +19 MiB | — | — |
+
+⇒ 结论：`--kv q4_0` 在本配置下**省的是主机页锁内存（1.68 GiB）并提速**，**不省显存**（VRAM 由 expert slots 主导，`--kv-resident` 把 KV 放在 pinned RAM）。「q4_0 省显存」这个常见假设被实测否证。
+
+**必须标注的局限（不粉饰）**
+
+1. **每相位只有一次实例启动**（n=10 是请求数，不是重复试验）⇒ 无 run-to-run 方差。10/10 条一致变快、差值 13–15% 大于噪声，判为真实效应，但**不是重复实验**。
+2. **未测质量**：只测速度与内存，未测困惑度/任务准确率。精度数据需并读 `bench/results/2026-09-27-kv-q4`。
+3. **本轮未挂 `--watch` 看护**，无「翻转次数」记录；`gate-ledger.jsonl` 记录 r1 rc=1（299.6 s 卡线）→ r2 rc=0 + 兜底一致 OPEN，GATE_ERROR=0，两判据无不一致。
+4. 生产停机 01:35:32–01:40:20，约 4 分 48 秒。
+5. **`--expert-cache` 递增的 OOM 风险仍是推断，未实测**。
+
+**先前无效实验的留痕（必须记录，否则后人误读）**：2026-10-06 22:52 / 23:25 的 `ecache12800`、`ecache13200` 均为 rc=5（未等到窗口）；2026-10-07 01:10 的 `kv-q4` 因 `systemctl stop strata` 不带 sudo（该单元是**系统级**，`systemctl --user` 里没有它）导致变体从未启动，所谓变体指标实为生产实例（`kv=int8`）。复算证据：`kv-q4.server.log` 只有 `port 8080 is already in use`；`kv-q4.engine.log` 不存在；`ps -p 5648` 显示 systemd 进程自 18:37 未变。**结论：本次 01:35 是这台机器上第一次真正跑成的 Strata 变体实验。**
+
+**对 TR1 的影响**：`N_max` 的实测天花板从 ~101 tok/s 更新为 **~100.7 tok/s（q4_0）** / **89.2 tok/s（int8）**，同量级，结论不变；但若采纳 q4_0，每会话有效 tok/s 预算可提升约 13%。采纳与否需 VP 裁决（涉及质量未测）。工单：`WO-TR2-GAP-04`。
