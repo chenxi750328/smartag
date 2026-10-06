@@ -61,24 +61,32 @@ DSH 当日用量：
 
 ## 并发约束（实测，2026-10-06，可复算）
 
-复算命令：`python3 /home/cx/dptest/tools/concurrency-probe.py --n 3 --max-tokens 400`（先 warm-up 排除冷启动；判据事先写死：decode 吞吐倍率 ≥1.8 才算并行）。
+复算命令：`python3 /home/cx/dptest/tools/concurrency-overlap-probe.py --backend strata --n 2 --max-tokens 300`
+判据事先写死：**重叠因子 = Σ(每请求延迟) / 墙钟**。≈1 表示排队；>1.5 表示真并行。同时记录聚合 decode 天花板（输出 token / 墙钟）。
 
-**Strata qwen3.8-flash-next-q2_0（真实长度请求，max_tokens=400）**：
+**Strata qwen3.8-flash-next-q2_0（warm 后，max_tokens=300）**：
 
-| 并发 | 墙钟 | 输出 token | decode tok/s | 倍率 |
-|---|---|---|---|---|
-| 1 | 12.6 s | 400 | 31.7 | 1.00 |
-| 2 | 13.7 s | 800 | 58.3 | **1.84** |
-| 3 | 15.2 s | 1200 | 78.7 | **2.48** |
+| 并发 | 墙钟 | 输出 token | 聚合 tok/s | 重叠因子 | 每会话有效 tok/s |
+|---|---|---|---|---|---|
+| 1 | 3.08 s | 300 | 97.4 | 1.00 | 97.4 |
+| 2 | 6.12 s | 600 | 98.1 | 1.50 | 49.0 |
+| 4 | 23.6 s | 2000 | 84.7 | 2.73 | 21.2 |
 
-⇒ Strata 在真实长度请求上**接近线性扩展**（启动参数含 `--pool-workers 7`）。
+逐请求时间戳（n=4，max_tokens=500）：四个请求全部 `start=0.0`，`end` 分别 8.3 / 13.8 / 18.6 / 23.6 s。
 
-**必须记录的勘误**：同一探针第一次跑用 `max_tokens=8`，得出「strata ratio 0.31 → 串行排队」的结论。那是**探针口径错误**：8 token 的请求被 prefill/调度开销主导，吞吐随并发下降是调度噪声，不是后端能力。判据本身没错，输入形状错了。教训：**并发结论必须用真实请求形状测，不能用极短请求测。**
+**结论**：请求确实重叠（不是排队），但**聚合吞吐天花板 ~98 tok/s，单请求已经把它用满**。所以并发不增加容量，只**分摊**容量：N 个会话各得 ~98/N tok/s。N=4 时一个 500-token 回合从 ~6 s 变成 ~24 s。
 
-**OLLAMA 侧**：真实长度请求的并发实测仍在跑（27B 单请求 ~30 s，1→3 并发需数分钟）。未落格前不下结论。
+**必须记录的两次错误结论（留痕）**：
+1. 第一次探针用 `max_tokens=8` → 得出「ratio 0.31 → 串行排队」。错：极短请求被 prefill/调度开销主导，吞吐下降是调度噪声。
+2. 第二次用 `max_tokens=400` 且只比吞吐倍率 → 得出「1.84× / 2.48× 接近线性」。也不成立：三次重复跑得到 2.28× / 0.94× / 0.41×，因为 c1 基线未真正 warm，数字随热状态漂移。
+3. 第三次记录每请求 start/end 时间戳并算重叠因子 → 结论可复核。教训：**测并发必须逐请求落时间戳，只比墙钟或只比吞吐倍率都会得出错误结论。**
 
-**策略含义（待 VP 定数值，AG 不自签）**：
-- 并发上限应按**后端实例**配置，不是按「本地/远端」笼统配置：本地受显存/RAM 与 KV cache 约束，远端受 API rate limit 约束。
-- 当前实测支持：Strata 本地并发 2–3 有效；上限数值需 VP 定（工单 `WO-TR2-GAP-01`，`blocked_by: VP 定并发阈值`）。
+**容量风险（实测）**：`qwen3.8:27b-64k` 空闲时正常响应；在 4 并发 + 4 活跃会话负载下返回 HTTP 500，正文 `llama-server startup failed after projector CPU offload retry: ... cudaMalloc failed: out of memory`。`MemTotal 36,945,048 kB / MemFree 343,404 kB / MemAvailable 5,117,244 kB`。⇒ **`/v1/models` 列出 15 个模型，列出 ≠ 可加载**；路由真源必须做健康探测。
+
+**策略含义（数值需 VP 定，AG 不自签）**：
+- 上限按**后端实例**配置（一个进程 = 一个预算），不是按「本地/远端」笼统配置，也不是按模型名。本地受显存/RAM/KV + 聚合 tok/s 天花板；远端受 API rate limit。
+- 实测支持：Strata 单实例 N=2 舒适（每会话 ~49 tok/s），N=4 可用但每会话 ~21 tok/s，N>4 有内存风险。
 - 超限行为必须 fail-closed（退避或改路由到远端），不是静默排队。
+- 派发层目前**没有**并发会话计数与上限：复算 `grep -rcE 'active_sessions|concurrent_sessions|session_limit|SESSION_CAP' src/` = **0**。
+- 工单：`WO-TR2-GAP-01`，`blocked_by: VP 定并发阈值`。
 - 派发层目前**没有**并发会话计数与上限（复算 `grep -rcE 'active_sessions|concurrent_sessions|session_limit|SESSION_CAP' src/` = 0）。
