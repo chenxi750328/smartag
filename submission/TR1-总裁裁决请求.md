@@ -49,6 +49,8 @@
 
 两者字段名不同（`agentId/prompt` vs `taskId/task`），且 SmartAG 版 `additionalProperties: false` 会拒绝 vcompany 版字段。TR1 必须指定哪份为冻结真源，否则「契约」无法追溯。
 
+**第三份副本已核实不是独立真源**：`/home/cx/dptest/reviews-site/raw/smartag/runtime-invoke-v1.schema.json` 与 SmartAG 提交版 **byte-identical**（`cmp` 无差异，sha256 均为 `c268cf6c5f6906077c36126f038d971db1157c3d1d73f8aea9d62dfeb68dc926`），只是评审工作台的镜像。vcompany 版 sha256 `022520031de0c8d9a2cc098b8fdb7c9b3dd1741e5ba78af1c5eee3c0db0302e6`。⇒ 真源只有两份，冲突是 vcompany vs SmartAG。工单：`WO-TR1-GAP-07`（open，owner 陈方源，裁决权 VP/CCB）。
+
 ### 6. `scoreThreshold: 0.65` 不是普适「不相关」判据（新发现，需排期）
 
 实测（真 OLLAMA bge-m3，dim 1024）：
