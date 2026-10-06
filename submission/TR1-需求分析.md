@@ -20,12 +20,12 @@
 |---|---|---|---|---|
 | OR-SAG-001 | 确定性推理路径 | 同一输入跑 5 次结果集合大小 = 1；`parse_criteria("≥3 条")` 返回 `items/>=/3`；无约束 → `inconclusive` | 约束求解、条数/字数、结构检查 | 语义理解、生成 |
 | OR-SAG-002 | 消费 COG 记忆接口，不自建 | SmartAG 代码中 `memory_store`/自建记忆表出现次数 = 0；emit 事件字段齐套 | emit 决策/结果记忆 | 记忆存取、预算、遗忘 |
-| OR-SAG-003 | 低成本高效路由 | 路由决策落 `routing-decisions.jsonl`；本地份额可计算；未知 model → 400 | 档位选择、fallback | 模型训练 |
-| OR-SAG-004 | 团队集成 | WO 建单含非空 `acceptance_criteria`；缺失 → 拒绝建单 | 建单、派发 | 裁决 |
-| OR-SAG-005 | 类脑自学习来源 | 校准数据落 `calibration.jsonl`，行数 > 0 | 经验数据 | 权重更新 |
-| OR-SAG-006 | 本地 AG 方案 | 本地模型可用性探测返回结构化结果 | 本地推理 | 云端计费 |
-| OR-SAG-007 | 便宜执行 + 高级审计 | UsageEvent schema 字段齐套（eventId/business/actor/channel/estimatedCostCny/dfx/traceId） | 事件记录 | 计费结算 |
-| OR-SAG-008 | 实验田 | 实验开关 shadow→active，直写 active 被拒 | 灰度 | 生产 |
+| OR-SAG-003 | 低成本高效路由 | 复算 `wc -l data/routing-decisions.jsonl` = **1**（决策落盘，实测 303 B）；复算 `grep -c '400' src/gateway/gateway.py` = **5**（未知 model → 400 分支存在）；本地份额可计算但当前样本仅 1 条 → 份额不可统计（如实记缺口） | 档位选择、fallback | 模型训练 |
+| OR-SAG-004 | 团队集成 | 复算 `jq -s '[.[]\|select(.acceptance_criteria==null or .acceptance_criteria=="")]\|length' data/wo-registry.jsonl` = **0**（37 条工单全部含非空验收标准）；复算 `wc -l data/wo-registry.jsonl` = **37** | 建单、派发 | 裁决 |
+| OR-SAG-005 | 类脑自学习来源 | 复算 `wc -l data/calibration.jsonl` = **88**（105619 B，行数 > 0）；复算 `jq -r '.tier' data/calibration.jsonl \| sort -u \| wc -l` ≥ 1 | 经验数据 | 权重更新 |
+| OR-SAG-006 | 本地 AG 方案 | 复算 `curl -s http://127.0.0.1:11434/v1/models &#124; jq '.data &#124; length'` = **15**（探测返回结构化 JSON；注意 `/api/models` 返回 404，正确端点是 `/v1/models`）；复算 `jq -r '.embedModel' config/cognition.json` = `bge-m3` | 本地推理 | 云端计费 |
+| OR-SAG-007 | 便宜执行 + 高级审计 | 复算 `python3 scripts/verify-runtime-schema.py` → exit 0，`required=5 props=18`；UsageEvent 字段齐套**未实现**（实测 `data/gateway-log.jsonl` 缺 eventId/business/actor/channel/estimatedCostCny/dfx/traceId → 记 QA-TR1-004，open） | 事件记录 | 计费结算 |
+| OR-SAG-008 | 实验田 | 复算 `python3 src/engine/registry.py --run rt-001 --input '{"text":"- a\n- b\n- c\n- d","max_items":3}'` → 返回 `"ok": false, "reason": "artifact not active (shadow 不可执行，INV-4)"`（实测 exit 0，直写 active 被拒）；复算 `jq -r '.artifacts[0].status' data/artifact-registry.json` = **shadow** | 灰度 | 生产 |
 
 ## 3. 需求冲突与裁决需求
 

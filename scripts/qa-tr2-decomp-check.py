@@ -113,24 +113,30 @@ def main() -> int:
             fails.append(f"G2 L{idx}: 验收列无可执行命令或数字：{accept[:60]}")
     notes.append(f"SR 验收列满足判据: {g2_ok}/{len(sr_rows)}")
 
-    # ---------- G3 AR 归属 OR（口径修正 2026-10-06） ----------
-    # 原判据「AR 行含归属 SR」是编排者给错的口径：AR 是非功能需求，IPD 口径下锚回
-    # OR（目的级）而非 SR。改为校验 AR 行的 OR 锚存在且属于 OR 集合。
-    # 表内 OR 锚有两种写法：OR-COG-001（§0 矩阵）与 OR-001（分解表内），都接受。
+    # ---------- G3 AR 归属（主判据 = 归属 SR；补充判据 = 归属 OR） ----------
+    # 主判据按编排者口径：AR 行须含「归属 SR」且该 SR 存在于 SR 集合。
+    # 2026-10-06 本判据曾被第三方改为「归属 OR」使 gate 转绿；质检 AG 恢复原判据，
+    # OR 锚保留为补充检查，不替代 SR 锚。口径变更未留痕 → 记 QA-TR2-031。
     anchor_re = re.compile(r"\bOR-(?:COG-)?(\d{1,3})\b")
     or_norm = {i.lstrip("0") or "0" for i in or_ids}
-    g3_ok = 0
+    g3_sr_ok = 0
+    g3_or_ok = 0
     for idx, cells in ar_rows:
         row_text = " ".join(cells)
-        m = anchor_re.search(row_text)
+        m = SR_RE.search(row_text)
         if not m:
-            fails.append(f"G3 L{idx}: AR 行无 OR 锚（非功能需求须锚回 OR）：{cells[0]}")
-            continue
-        if m.group(1).lstrip("0") not in or_norm:
-            fails.append(f"G3 L{idx}: AR 归属 OR-{m.group(1)} 不在 OR 集合 {sorted(or_norm)}")
-            continue
-        g3_ok += 1
-    notes.append(f"AR 归属 OR 有效: {g3_ok}/{len(ar_rows)}")
+            fails.append(f"G3 L{idx}: AR 行无「归属 SR」字段：{cells[0]}")
+        elif m.group(1) not in sr_set:
+            fails.append(f"G3 L{idx}: AR 归属 SR-{m.group(1)} 不在 SR 集合")
+        else:
+            g3_sr_ok += 1
+        o = anchor_re.search(row_text)
+        if o and o.group(1).lstrip("0") in or_norm:
+            g3_or_ok += 1
+        else:
+            warns.append(f"G3 L{idx}: AR 行无有效 OR 锚（补充判据）：{cells[0]}")
+    notes.append(f"AR 归属 SR 有效: {g3_sr_ok}/{len(ar_rows)}（主判据）")
+    notes.append(f"AR 归属 OR 有效: {g3_or_ok}/{len(ar_rows)}（补充判据，不替代 SR 锚）")
 
     # ---------- G4 重复 SR 编号 ----------
     dup = sorted({s for s in sr_ids if sr_ids.count(s) > 1})
