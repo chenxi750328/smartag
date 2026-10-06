@@ -36,8 +36,9 @@
 | 角色 | 评审意见 | 缺陷记录 | 签字 |
 |---|---|---|---|
 | 独立质检 AG `ipd-qa-reviewer` | 已产出：39 条缺陷，P0 3 条（全部 open） | `data/qa-defect-log.jsonl` · `submission/qa-review-TR1.md` | ______ |
-| 独立建单 AG `ipd-wo-builder` | 已产出：35 条工单，1 条因验收标准缺失被拒绝 | `data/wo-registry.jsonl` | ______ |
-| 独立校验 AG `ipd-verifier` | 已产出：门禁 live 结果 + 15 条闭环核对（7 closed / 8 open） | `data/gate-results.jsonl` · `reviews-site/data/closes.jsonl` | ______ |
+| 独立建单 AG `ipd-wo-builder` | 已产出：37 条工单（open 25 / closed 11 / rejected 1，1 条因验收标准缺失被拒绝） | `data/wo-registry.jsonl` | ______ |
+| 独立质检 AG `ipd-qa-reviewer` | 已产出：4 条新门禁 + 48 条缺陷（P0 3 / P1 22 / P2 23，open 41 / closed 7），并做反向验证证明判据非空转 | `scripts/qa-reliability-check.py` 等 · `data/qa-defect-log.jsonl` | ______ |
+| 独立校验 AG `ipd-verifier` | 已产出：门禁 live 结果 + 15 条闭环核对（11 closed / 4 open） | `data/gate-results.jsonl` · `reviews-site/data/closes.jsonl` | ______ |
 | 陈正孤 `claude-agent`（文档评审） | 待 | — | ______ |
 | 陈方瑟（检查项） | 待 | — | ______ |
 | VP 问责 | 待 | — | ______ |
@@ -51,18 +52,24 @@
 
 ## 5. 机读 gate 结果（live 跑，2026-10-06）
 
-**SmartAG 本地门禁**（`smartag/scripts/`，独立校验 AG live 跑）：
+**SmartAG 本地门禁**（`smartag/scripts/`，独立质检/校验 AG live 跑，2026-10-06 10:1x）：
 
 ```
-PASS TR1-OR:        ors=8 nine_fields=9 ft_anchors=12
+tier=ci gates=11 failed=2
+PASS TR1-OR:         ors=8 nine_fields=9 ft_anchors=12
 PASS DELIVERY-SCOPE: delivered=11 undelivered_or_held=5
 PASS RUNTIME-SCHEMA: required=5 props=18
-PASS TESTS:         65 tests OK
-FAIL MINUTES:       会议未召开，结论/签字/会签 21 项占位
-PASS CLOSURE:       见 closes.jsonl（7 closed / 8 open）
+PASS ARCH-DOC-COG:   keywords=11 layers=4
+PASS RELIABILITY:    fails=0 warns=4
+PASS TR2-DECOMP:     fails=0 warns=0  (SR 验收列 16/16 可复算, AR 归属 SR 7/7)
+PASS REQ-ANALYSIS:   fails=0 warns=1  (8 条需求验收列全部可复算)
+PASS COST-OPTION:    fails=0 warns=2  (三方案成本数字未落格)
+PASS TESTS:          65 tests OK
+FAIL MINUTES:        议题 M5 PO 会签未填（会议未召开）
+FAIL CLOSURE:        高 severity 未闭环 [5, 12]
 ```
 
-**vcompany 门禁**（只读引用，不覆盖 SmartAG）：4 PASS / 1 MISSING（`dual-ag-minutes-check.py` 不存在）。
+**vcompany 门禁**（只读引用，不覆盖 SmartAG）：`qa-arch-doc-l1.py` 等 PASS 但其 `ROOT = parents[1]` 指向 vcompany monorepo，扫描对象不是 SmartAG/COG 材料 → 其 PASS 不能证明 SmartAG 齐套（QA-TR1-001）。COG 侧对应物门禁为 `smartag/scripts/qa-arch-doc-cog.py`。
 
 **注**：TR1 当场必须 live 跑 `spec-run.py plan`；失败 = No-Go / 机械拒签。禁止 dry-run/mock 或会前预跑绿顶当场 PASS。
 
@@ -70,12 +77,12 @@ PASS CLOSURE:       见 closes.jsonl（7 closed / 8 open）
 
 | 状态 | 条数 | 编号 |
 |---|---|---|
-| 已闭环 | 10 | 2、4、6、7、8、10、11、13、14、15 |
-| 未闭环 | 5 | 1、3（VP 口径未定）、5（降级契约未实现/未签字）、9（边界值需重复运行确认）、12（裁剪表未签字） |
+| 已闭环 | 11 | 2、4、6、7、8、9、10、11、13、14、15 |
+| 未闭环 | 4 | 1、3（单文件真源已就位，需求原文未登记路径，需 VP）、5（真模型复测 37 PASS/0 FAIL，§5 签字栏空需总裁/VP）、12（裁剪表签字栏空需总裁+VP 联签） |
 
 真源：`/home/cx/dptest/reviews-site/data/closes.jsonl`（append-only，按 `seq` 取最后一条为最新判定）。
 高 severity 未闭环：#5、#12 → `closure-stats.py` exit 1，门禁未通过。
-工单账本：`smartag/data/wo-registry.jsonl` 36 条（open 25 / closed 10 / rejected 1）。
+工单账本：`smartag/data/wo-registry.jsonl` 37 条（open 25 / closed 11 / rejected 1）。
 
 ## 6. 会议纪要与双 AG 讨论
 
