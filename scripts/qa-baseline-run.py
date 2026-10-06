@@ -18,6 +18,7 @@ GATES = [
     ("TR1-OR", "scripts/spec-verify-tr1-or.py"),
     ("DELIVERY-SCOPE", "scripts/qa-delivery-scope-check.py"),
     ("RUNTIME-SCHEMA", "scripts/verify-runtime-schema.py"),
+    ("ARCH-DOC-COG", "scripts/qa-arch-doc-cog.py"),
     ("MINUTES", "scripts/dual-ag-minutes-check.py"),
     ("TESTS", None),
     ("CLOSURE", "scripts/closure-stats.py"),
