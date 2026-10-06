@@ -57,4 +57,28 @@ DSH 当日用量：
 
 ## 延迟代价的诚实说明
 
-「尽量用本地算力」不是免费的：小任务上本地比 flash 慢 2.8 倍（9.6 s vs 2.68 s）。RAM 也是约束：35 GiB 总量，strata 占 31 GiB，可用 2.2 GiB；若 Ollama 加载 27B（~16 GB）会超限。
+「尽量用本地算力」不是免费的：小任务上本地比 flash 慢 2.8 倍（9.6 s vs 2.68 s）。RAM 也是约束：35 GiB 总量，实测 Strata RSS **19.26 GiB**（复算 `ps -o rss= -p $(pgrep -f 'engine/strata --serve')`），系统可用 2.1 GiB，swap 已用 10 GiB；若 Ollama 同时加载 27B（~16 GB）会超限。
+
+## 并发约束（实测，2026-10-06，可复算）
+
+复算命令：`python3 /home/cx/dptest/tools/concurrency-probe.py --n 3 --max-tokens 400`（先 warm-up 排除冷启动；判据事先写死：decode 吞吐倍率 ≥1.8 才算并行）。
+
+**Strata qwen3.8-flash-next-q2_0（真实长度请求，max_tokens=400）**：
+
+| 并发 | 墙钟 | 输出 token | decode tok/s | 倍率 |
+|---|---|---|---|---|
+| 1 | 12.6 s | 400 | 31.7 | 1.00 |
+| 2 | 13.7 s | 800 | 58.3 | **1.84** |
+| 3 | 15.2 s | 1200 | 78.7 | **2.48** |
+
+⇒ Strata 在真实长度请求上**接近线性扩展**（启动参数含 `--pool-workers 7`）。
+
+**必须记录的勘误**：同一探针第一次跑用 `max_tokens=8`，得出「strata ratio 0.31 → 串行排队」的结论。那是**探针口径错误**：8 token 的请求被 prefill/调度开销主导，吞吐随并发下降是调度噪声，不是后端能力。判据本身没错，输入形状错了。教训：**并发结论必须用真实请求形状测，不能用极短请求测。**
+
+**OLLAMA 侧**：真实长度请求的并发实测仍在跑（27B 单请求 ~30 s，1→3 并发需数分钟）。未落格前不下结论。
+
+**策略含义（待 VP 定数值，AG 不自签）**：
+- 并发上限应按**后端实例**配置，不是按「本地/远端」笼统配置：本地受显存/RAM 与 KV cache 约束，远端受 API rate limit 约束。
+- 当前实测支持：Strata 本地并发 2–3 有效；上限数值需 VP 定（工单 `WO-TR2-GAP-01`，`blocked_by: VP 定并发阈值`）。
+- 超限行为必须 fail-closed（退避或改路由到远端），不是静默排队。
+- 派发层目前**没有**并发会话计数与上限（复算 `grep -rcE 'active_sessions|concurrent_sessions|session_limit|SESSION_CAP' src/` = 0）。
