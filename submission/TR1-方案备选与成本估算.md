@@ -83,9 +83,14 @@ DSH 当日用量：
 
 **容量风险（实测）**：`qwen3.8:27b-64k` 空闲时正常响应；在 4 并发 + 4 活跃会话负载下返回 HTTP 500，正文 `llama-server startup failed after projector CPU offload retry: ... cudaMalloc failed: out of memory`。`MemTotal 36,945,048 kB / MemFree 343,404 kB / MemAvailable 5,117,244 kB`。⇒ **`/v1/models` 列出 15 个模型，列出 ≠ 可加载**；路由真源必须做健康探测。
 
-**策略含义（数值需 VP 定，AG 不自签）**：
-- 上限按**后端实例**配置（一个进程 = 一个预算），不是按「本地/远端」笼统配置，也不是按模型名。本地受显存/RAM/KV + 聚合 tok/s 天花板；远端受 API rate limit。
-- 实测支持：Strata 单实例 N=2 舒适（每会话 ~49 tok/s），N=4 可用但每会话 ~21 tok/s，N>4 有内存风险。
+**OLLAMA 27B 单请求实测（2026-10-06 20:0x）**：一次 200-word 生成耗时 **481.6 s**，`eval_count = 5719` token → **≈ 11.9 tok/s**。比 Strata 的 ~98 tok/s 慢约 8 倍。（注：该请求设 `max_tokens=150` 但实际生成 5719 token，说明 OLLAMA 侧 `max_tokens` 未被生效，本身也是一个账本缺口。）
+
+**N 的定义与推导（数值需 VP 定，AG 不自签）**：
+- N 是**每个后端实例**的并发会话上限（一个进程 = 一个预算），不是按「本地/远端」笼统配置，也不是按模型名。
+- 上限由**吞吐预算**推导，不是拍脑袋：`N_max = floor(实例聚合 tok/s 天花板 / 每会话最低可用 tok/s)`。
+- 按实测天花板代入：Strata 98 tok/s；若每会话下限取 25 tok/s（待 VP 定）→ `N_max = 3`。若下限取 20 → 4。若下限取 49 → 2。
+- OLLAMA 27B 天花板 ~12 tok/s，低于任何合理下限 → **该实例不应承载并发会话**，只能串行且需健康探测。
+- 远端（deepseek-official / cursor）天花板由 API rate limit 决定，与本机资源无关，需分别配置。
 - 超限行为必须 fail-closed（退避或改路由到远端），不是静默排队。
 - 派发层目前**没有**并发会话计数与上限：复算 `grep -rcE 'active_sessions|concurrent_sessions|session_limit|SESSION_CAP' src/` = **0**。
 - 工单：`WO-TR2-GAP-01`，`blocked_by: VP 定并发阈值`。
