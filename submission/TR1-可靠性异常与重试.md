@@ -92,6 +92,26 @@ off)     stop_strata → unload_27b
 
 **边界必须写清楚**：⑥ 的守卫若 ollama 未运行，`/api/ps` 返回空 ⇒ 应视为「无冲突」放行，不能误判为拒绝。否则守卫本身成为新的 fail-open/fail-closed 混淆源。
 
+**四情形失败分类（歧义一律拒绝）**：
+
+| 情形 | 判定 |
+|---|---|
+| HTTP 200 + `models` 为空 | ALLOW（无冲突） |
+| HTTP 200 + `models` 有模型 | REFUSE |
+| 不可达（连接失败/超时） | ALLOW（ollama 未运行 ⇒ 不可能常驻） |
+| 可达但 4xx/5xx、非 JSON、缺 `models` 键 | REFUSE（无法确认安全性） |
+| 守卫自身异常 | 未知状态 ⇒ 绝不放行（退出码 3，与门禁 rc=3 语义一致） |
+
+**⚠ 规格 ≠ 实现（复算留痕）**：`tools/strata-phase.sh` L27–33 的预检实测仍是 fail-open —— `except Exception: print('[]')` 把「可达但非 JSON」与「缺 `models` 键」都归为放行。复算证据：
+
+```bash
+curl -s -m 5 http://127.0.0.1:11434/api/nonexistent | <同段 python>   # → []（实际放行）
+curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:11434/api/nonexistent  # → 404
+grep -rcE 'unreachable|http_status|ALLOW|REFUSE' tools/*.sh          # → 0（分类表不在代码里）
+```
+
+⇒ 教训：**判据写在文档里不等于判据生效**。门禁、守卫、验收标准都必须有可复算的实现，否则「已收紧」只是叙述。这条与 §15 的「gate 转绿必须靠材料，不是靠判据放水」是同一类风险。
+
 **待授权（不自签）**：`sudo -n systemctl enable strata`（复算判据：`systemctl is-enabled strata` → `enabled` 且 `ls /etc/systemd/system/multi-user.target.wants/ | grep strata` 命中）；ollama `keep_alive` 改为有限值。
 
 ## 4. 可复现验证命令
