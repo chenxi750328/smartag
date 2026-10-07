@@ -16,7 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OR_FILE = ROOT / "submission" / "tr1-or-list.json"
+COG_OR_FILE = Path("/home/cx/dptest/docs/ipd/TR1/ors.json")
 DECOMP = ROOT / "docs" / "06-TR2-decomposition.md"
+DECOMP_COG = Path("/home/cx/dptest/docs/ipd/TR2/02-FEATURE-SR-AR分解表.md")
 
 NINE = ["title", "description", "value", "customerAndScenarios",
         "acceptanceCases", "specConstraints", "submittedBy",
@@ -33,6 +35,13 @@ def main() -> int:
     data = json.loads(OR_FILE.read_text(encoding="utf-8"))
     ors = data.get("ors", [])
     issues: list[str] = []
+
+    # 合并口径（2026-10-07 总裁指令：SmartAG 与 COG 需求合并，门禁须覆盖全集）
+    if COG_OR_FILE.is_file():
+        cog = json.loads(COG_OR_FILE.read_text(encoding="utf-8")).get("ors", [])
+        ors = ors + cog
+    else:
+        issues.append("COG OR 真源不存在：docs/ipd/TR1/ors.json（合并口径未生效）")
 
     if not ors:
         print("FAIL 无 OR 条目")
@@ -51,12 +60,16 @@ def main() -> int:
             if not MECH.search(c):
                 issues.append(f"{oid}: 验收用例不可机械执行: {c[:60]}")
 
-    # 追溯链：OR 编号必须在分解表出现
-    if DECOMP.is_file():
-        text = DECOMP.read_text(encoding="utf-8")
+    # 追溯链：OR 编号必须在任一分解表出现（SAG 表或 COG 表）
+    texts = []
+    for p in (DECOMP, DECOMP_COG):
+        if p.is_file():
+            texts.append(p.read_text(encoding="utf-8"))
+    joined = "\n".join(texts)
+    if joined:
         for o in ors:
             oid = o.get("orId")
-            if oid and oid not in text:
+            if oid and oid not in joined:
                 issues.append(f"{oid}: 在 TR2 分解表中无对应条目（追溯链断裂）")
 
     if issues:
