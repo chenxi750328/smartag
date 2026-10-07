@@ -7,6 +7,7 @@ GATES = {
     "closure-stats": ["python3", "/home/cx/smartag/scripts/closure-stats.py"],
     "dual-ag-minutes-check": ["python3", "/home/cx/smartag/scripts/dual-ag-minutes-check.py"],
     "qa-bom-check": ["python3", "/home/cx/smartag/scripts/qa-bom-check.py"],
+    "cog-acceptance": ["python3", "/home/cx/dptest/tools/run-cog-acceptance.py"],
 }
 
 def main() -> int:
