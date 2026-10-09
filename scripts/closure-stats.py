@@ -13,9 +13,16 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.parse
 from pathlib import Path
 
 DATA = Path(os.environ.get("REVIEWS_DATA", "/home/cx/dptest/reviews-site/data"))
+
+
+def norm_doc(d):
+    """复算缺陷 2026-10-09 23:52：annotations 存 URL 编码 doc（PLAN-%E7%9B%AE…），
+    replies/closes 存解码后的 doc ⇒ 键不匹配，闭环计数假低。统一归一化。"""
+    return urllib.parse.unquote(str(d or ""))
 
 
 def rows(p: Path) -> list[dict]:
@@ -43,14 +50,14 @@ def main() -> int:
 
     by_target = {}
     for c in closes:
-        key = (c.get("doc"), c.get("target") if c.get("target") is not None else c.get("seq"))
+        key = (norm_doc(c.get("doc")), c.get("target") if c.get("target") is not None else c.get("seq"))
         by_target.setdefault(key, []).append(c)
 
     open_high = []
     open_total = 0
     closed = 0
     for a in ann:
-        key = (a.get("doc"), a.get("seq"))
+        key = (norm_doc(a.get("doc")), a.get("seq"))
         cs = by_target.get(key, [])
         last = cs[-1] if cs else None
         # 只有显式 status=closed（或 action=close 且无 open 状态）才算闭环；
