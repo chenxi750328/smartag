@@ -56,16 +56,23 @@ def main() -> int:
     open_high = []
     open_total = 0
     closed = 0
+    incomplete = []
     for a in ann:
         key = (norm_doc(a.get("doc")), a.get("seq"))
         cs = by_target.get(key, [])
         last = cs[-1] if cs else None
         # 只有显式 status=closed（或 action=close 且无 open 状态）才算闭环；
         # 缺省不视为闭环，避免「假绿」（校验 AG 已指出此风险）。
+        # 复算纠正（qa-chenzhenggu 2026-10-09 23:59）：docstring 要求 disposition +
+        # verified_by_ag，代码只检 closure_evidence+status ⇒ 注释与实现不一致。
+        # 落格：三要素齐备才算闭环；缺 disposition/verified_by_ag 记为「签字缺口」。
         is_closed = bool(last) and last.get("closure_evidence") and (
             last.get("status") == "closed"
             or (last.get("action") == "close" and "status" not in last)
         )
+        if is_closed and not (last.get("disposition") and last.get("verified_by_ag")):
+            incomplete.append(a.get("seq"))
+            is_closed = False
         if is_closed:
             closed += 1
         else:
@@ -74,6 +81,8 @@ def main() -> int:
                 open_high.append(a.get("seq"))
 
     print(f"annotations={len(ann)} replies={len(replies)} closed={closed} open={open_total}")
+    if incomplete:
+        print(f"WARN 闭环落痕不完整（缺 disposition/verified_by_ag）: {incomplete}")
     if open_high:
         print(f"FAIL 高severity 未闭环: {open_high}")
         return 1
