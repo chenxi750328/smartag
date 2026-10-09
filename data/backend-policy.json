@@ -12,27 +12,35 @@
     "standard": {
       "provider": "cursor-sdk",
       "model": "composer-2.5",
-      "fallback": { "provider": "cursor-bridge", "model": "glm-5.2-high" },
+      "fallback": {
+        "provider": "cursor-bridge",
+        "model": "glm-5.2-high"
+      },
       "reason": "Cursor 订阅内，cost=mid，覆盖有界多步任务",
       "verified": true
     },
     "complex": {
-      "provider": "cursor-bridge",
-      "model": "kimi-k3-high",
-      "fallback": { "provider": "cursor-sdk", "model": "composer-2.5" },
-      "reason": "Cursor 订阅高级模型代替 deepseek-v4-pro；复算可用",
+      "provider": "cursor-sdk",
+      "model": "composer-2.5",
+      "fallback": {
+        "provider": "cursor-bridge",
+        "model": "glm-5.2-max"
+      },
+      "reason": "复算 2026-10-09 23:40：kimi-k3-high 探针超时（无 HTTP 码），claude-sonnet-5 → 500；composer-2.5 复算 200",
       "verified": true
     }
   },
   "declared_but_unverified": {
-    "cursor-sdk/claude-sonnet-5": "复算 2026-10-09 16:10：run failed [object Object]（两次）",
+    "cursor-sdk/claude-sonnet-5": "复算 2026-10-09 23:40：500 Cursor agent run finished with status \"error\"",
     "cursor-sdk/claude-opus-5": "复算 2026-10-09 16:10：run failed",
     "cursor-sdk/gemini-3.7-flash": "复算 2026-10-09 16:10：run failed",
-    "cursor-bridge/claude-sonnet-5-thinking-high": "复算 2026-10-09 16:10：Connect error resource_exhausted"
+    "cursor-bridge/claude-sonnet-5-thinking-high": "复算 2026-10-09 16:10：Connect error resource_exhausted",
+    "cursor-bridge/kimi-k3-high": "复算 2026-10-09 23:40：探针超时，无 HTTP 响应码；此前 2 个子代理产出为空"
   },
   "retired": {
     "deepseek-official/deepseek-v4-pro": "成本 high；复算 2026-10-09 provider health=unhealthy（quota），retryAfterSec≈1346；多个子代理因 quota 失败",
     "deepseek-official/deepseek-v4-flash": "保留为显式选项，不再作为默认 standard 档"
   },
-  "recompute": "node -e 'const p=require(\"/home/cx/smartag/data/backend-policy.json\");console.log(p.policy)'  然后逐路由探针：subagent_model(provider,model) 跑 2+2 探针"
+  "recompute": "node -e 'const p=require(\"/home/cx/smartag/data/backend-policy.json\");console.log(p.policy)'  然后逐路由探针：subagent_model(provider,model) 跑 2+2 探针",
+  "recomputed_at": "2026-10-09T23:40:00+08:00"
 }
