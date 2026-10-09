@@ -5,7 +5,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "req",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangse",
@@ -13,7 +14,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangwu",
@@ -21,7 +23,8 @@
     "old_model": "chenfangwu-2.5-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangxian",
@@ -29,7 +32,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "arch",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenxiaoer",
@@ -37,7 +41,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "orchestration",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenxiaoliu",
@@ -45,7 +50,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenxiaoqi",
@@ -53,7 +59,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengchang",
@@ -61,7 +68,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengfei",
@@ -69,7 +77,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "dev",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhenggu",
@@ -77,7 +86,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengluo",
@@ -85,7 +95,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "req",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengqi",
@@ -93,7 +104,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "arch",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengqiu-flash",
@@ -101,7 +113,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengqiu",
@@ -109,7 +122,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengse",
@@ -117,7 +131,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "mkt",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengshui",
@@ -125,7 +140,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengtian",
@@ -133,7 +149,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengyi",
@@ -141,7 +158,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengyu",
@@ -149,7 +167,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "code-reviewer",
@@ -157,7 +176,8 @@
     "old_model": null,
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "kimi-writer",
@@ -165,7 +185,8 @@
     "old_model": "kimi-k3-max",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vc-wo-checker",
@@ -173,7 +194,8 @@
     "old_model": "inherit",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vc-wo-dag-generator",
@@ -181,7 +203,8 @@
     "old_model": "inherit",
     "capability": "orchestration",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vc-wo-orchestrator",
@@ -189,7 +212,8 @@
     "old_model": "inherit",
     "capability": "orchestration",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chen-zhengqi-te",
@@ -197,7 +221,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "arch",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangduan",
@@ -205,7 +230,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "req",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangjin",
@@ -213,7 +239,8 @@
     "old_model": "claude-sonnet-5-thinking-high",
     "capability": "dev",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangse",
@@ -221,7 +248,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangsi",
@@ -229,7 +257,8 @@
     "old_model": "claude-sonnet-5-thinking-high",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangwu",
@@ -237,7 +266,8 @@
     "old_model": "chenfangwu-2.5-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangxian",
@@ -245,7 +275,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "arch",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenfangzhu",
@@ -253,7 +284,8 @@
     "old_model": "claude-opus-4-8-thinking-high",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenxiaoer",
@@ -261,7 +293,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "orchestration",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenxiaoliu",
@@ -269,7 +302,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenxiaoqi",
@@ -277,7 +311,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengchang",
@@ -285,7 +320,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengfei",
@@ -293,7 +329,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "dev",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhenggong",
@@ -301,7 +338,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhenggu",
@@ -309,7 +347,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengluo",
@@ -317,7 +356,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "req",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengqi",
@@ -325,7 +365,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "arch",
     "default_tier": "complex",
-    "route_hint": "deepseek-pro"
+    "route_hint": "cursor-sdk/claude-sonnet-5|cursor-bridge/kimi-k3-high",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengqiu-flash",
@@ -333,7 +374,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengqiu",
@@ -341,7 +383,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengse",
@@ -349,7 +392,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "mkt",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengshui",
@@ -357,7 +401,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengtian",
@@ -365,7 +410,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "probe",
     "default_tier": "trivial",
-    "route_hint": "local-flash-next"
+    "route_hint": "strata",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengxia",
@@ -373,7 +419,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengyi",
@@ -381,7 +428,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "chenzhengyu",
@@ -389,7 +437,8 @@
     "old_model": "composer-2.5-fast",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "code-reviewer",
@@ -397,7 +446,8 @@
     "old_model": null,
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "kimi-writer",
@@ -405,7 +455,8 @@
     "old_model": "kimi-k3-max",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "qa-chenzhenggu",
@@ -413,7 +464,8 @@
     "old_model": "deepseek-v4-pro",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vc-wo-checker",
@@ -421,7 +473,8 @@
     "old_model": "inherit",
     "capability": "qa",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vc-wo-dag-generator",
@@ -429,7 +482,8 @@
     "old_model": "inherit",
     "capability": "orchestration",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vc-wo-orchestrator",
@@ -437,7 +491,8 @@
     "old_model": "inherit",
     "capability": "orchestration",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   },
   {
     "ag": "vp-secretary",
@@ -445,6 +500,7 @@
     "old_model": "claude-fable-5-thinking-high",
     "capability": "general",
     "default_tier": "standard",
-    "route_hint": "deepseek-flash"
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json"
   }
 ]

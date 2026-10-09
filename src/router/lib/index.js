@@ -136,8 +136,9 @@ function seedFromDisk() {
 /* ---------- 两阶段分档：启发式预判 + 歧义时本地 LLM 裁决 ---------- */
 const DECISIONS_FILE = "/home/cx/dptest/reviews-site/data/routing-decisions.jsonl";
 const RUBRIC = "You are a task-tier classifier for an agent team. Backends: local (strata/qwen3.8-flash-next, "
-  + "single sequence, ~100 tok/s, free), flash (deepseek-v4-flash, 1M ctx, cheap), pro (deepseek-v4-pro, strong), "
-  + "cursor (frontier, quota-limited). Rules: trivial = one command/probe/fact lookup, <200 chars, no code change. "
+  + "single sequence, ~100 tok/s, free), cursor (Cursor subscription frontier models: claude-sonnet-5, kimi-k3-high, "
+  + "composer-2.5, gemini-3.7-flash — current default for standard/complex), deepseek (flash cheap, pro expensive "
+  + "— retired as default per president ruling 2026-10-09). Rules: trivial = one command/probe/fact lookup, <200 chars, no code change. "
   + "complex = cross-module design, architecture, multi-file debugging, long-document synthesis, multi-hop reasoning. "
   + "standard = everything bounded but multi-step. Reply ONLY JSON: "
   + '{"tier":"trivial|standard|complex","backend":"local|flash|pro|cursor","confidence":0.0-1.0,"reason":"<=60 chars"}';
@@ -183,7 +184,24 @@ async function llmTier(task, woType) {
   return JSON.parse(m[0]);
 }
 
+const BACKEND_POLICY_FILE = "/home/cx/smartag/data/backend-policy.json";
+let backendPolicy = null;
+function loadBackendPolicy() {
+  if (backendPolicy) return backendPolicy;
+  try {
+    backendPolicy = JSON.parse(require("fs").readFileSync(BACKEND_POLICY_FILE, "utf-8"));
+  } catch (e) {
+    console.error("[subagent-route] backend-policy 读取失败，回退硬编码：", e.message);
+    backendPolicy = null;
+  }
+  return backendPolicy;
+}
+
 function pickBackend(tier) {
+  /* 总裁裁定 2026-10-09：deepseek-v4-pro 太贵 → complex/standard 走 Cursor 订阅高级模型。
+     真源 = /home/cx/smartag/data/backend-policy.json；读不到才回退旧硬编码。 */
+  const pol = loadBackendPolicy();
+  if (pol && pol.policy && pol.policy[tier]) return pol.policy[tier];
   if (tier === "trivial") return { provider: "strata", model: "qwen3.8-flash-next-q2_0" };
   if (tier === "complex") return { provider: "deepseek-official", model: "deepseek-v4-pro" };
   return { provider: "deepseek-official", model: "deepseek-v4-flash" };
