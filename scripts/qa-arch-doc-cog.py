@@ -20,7 +20,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# 复算根因（批注 #37）：本件只扫 HLD，被批注点名的 03-领域架构.md 从未被扫过 ⇒ 形体问题免检。
+# 落格：默认扫两件，任一 FAIL 则整体 FAIL。
 DEFAULT_HLD = Path("/home/cx/dptest/docs/cog/HLD-L1-L3.md")
+DEFAULT_EXTRA = Path("/home/cx/dptest/docs/ipd/TR1/03-领域架构.md")
 
 # 与 vcompany qa-arch-doc-l1.py REQUIRED 逐条一致
 REQUIRED = [
@@ -45,25 +48,33 @@ EXTRA = [
 LAYERS = ["L1", "L2", "L3", "L4"]
 
 
-def main() -> int:
-    hld = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_HLD
-    if not hld.is_file():
-        print(f"FAIL missing HLD: {hld}")
-        return 1
-
-    text = hld.read_text(encoding="utf-8")
-
+def check(path: Path) -> list[str]:
+    text = path.read_text(encoding="utf-8")
+    bad = []
     missing_kw = [label for label, needle in REQUIRED + EXTRA if needle not in text]
-    missing_layer = [layer for layer in LAYERS if f"## {layer} ·" not in text and f"### {layer} " not in text and f"{layer} 层" not in text and f"{layer} ·" not in text]
+    if missing_kw:
+        bad.append(f"{path.name} 缺关键词: {', '.join(missing_kw)}")
+    missing_layer = [layer for layer in LAYERS
+                     if f"## {layer} ·" not in text and f"### {layer} " not in text
+                     and f"{layer} 层" not in text and f"{layer} ·" not in text]
+    if missing_layer:
+        bad.append(f"{path.name} 缺层级标题: {', '.join(missing_layer)}")
+    return bad
 
-    if missing_kw or missing_layer:
-        if missing_kw:
-            print("FAIL missing keywords:", ", ".join(missing_kw))
-        if missing_layer:
-            print("FAIL missing layer headings:", ", ".join(missing_layer))
+
+def main() -> int:
+    paths = [Path(p) for p in sys.argv[1:]] or [DEFAULT_HLD, DEFAULT_EXTRA]
+    bad = []
+    for p in paths:
+        if not p.is_file():
+            bad.append(f"真源缺失: {p}")
+            continue
+        bad += check(p)
+    if bad:
+        print("FAIL cog-arch-doc:", "; ".join(bad))
         return 1
-
-    print(f"PASS cog-arch-doc: keywords={len(REQUIRED) + len(EXTRA)} layers={len(LAYERS)} file={hld}")
+    print(f"PASS cog-arch-doc: files={len(paths)} keywords={len(REQUIRED) + len(EXTRA)} "
+          f"layers={len(LAYERS)} scanned={', '.join(str(p) for p in paths)}")
     return 0
 
 
