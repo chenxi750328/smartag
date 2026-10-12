@@ -24,6 +24,7 @@ GATES = [
     ("MINUTES", "scripts/dual-ag-minutes-check.py"),
     ("TESTS", None),
     ("CLOSURE", "scripts/closure-stats.py"),
+    ("QA-SIGNATURE", "scripts/qa-signature-check.py"),
     ("RELIABILITY", "scripts/qa-reliability-check.py"),
     ("TR2-DECOMP", "scripts/qa-tr2-decomp-check.py"),
     ("REQ-ANALYSIS", "scripts/qa-req-analysis-check.py"),
