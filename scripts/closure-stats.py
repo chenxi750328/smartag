@@ -57,6 +57,7 @@ def main() -> int:
     open_total = 0
     closed = 0
     incomplete = []
+    review_gap = []
     for a in ann:
         key = (norm_doc(a.get("doc")), a.get("seq"))
         cs = by_target.get(key, [])
@@ -73,6 +74,26 @@ def main() -> int:
         if is_closed and not (last.get("disposition") and last.get("verified_by_ag")):
             incomplete.append(a.get("seq"))
             is_closed = False
+        # 总裁裁决（2026-10-12）：闭环主体 = 提出人确认 + 独立席复核 + 总裁审计。
+        # 落格：闭环须 reviewed_by，且复核席 ≠ 答复作者、≠ 确认人；
+        # 确认人须是提出人本人或总裁。缺任一 ⇒ 签字缺口，不算闭环。
+        if is_closed:
+            rv = str(last.get("reviewed_by") or "")
+            signer = str(last.get("signed_by") or last.get("by") or "")
+            proposer = str(last.get("proposer") or "")
+            bad = []
+            if not rv:
+                bad.append("缺独立复核席")
+            elif rv == str(last.get("verified_by_ag") or ""):
+                bad.append("复核席=答复作者(自我质检)")
+            elif rv == signer:
+                bad.append("复核席=确认人(自我质检)")
+            if proposer and signer and signer != proposer and signer not in ("总裁", "陈菩提"):
+                bad.append("确认人非提出人亦非总裁")
+            if bad:
+                incomplete.append(a.get("seq"))
+                review_gap.append((a.get("seq"), bad))
+                is_closed = False
         if is_closed:
             closed += 1
         else:
@@ -82,7 +103,11 @@ def main() -> int:
 
     print(f"annotations={len(ann)} replies={len(replies)} closed={closed} open={open_total}")
     if incomplete:
-        print(f"WARN 闭环落痕不完整（缺 disposition/verified_by_ag）: {incomplete}")
+        print(f"WARN 闭环落痕不完整（缺 disposition/verified_by_ag/独立复核）: {incomplete}")
+    if review_gap:
+        print("复算复核缺口明细（总裁 2026-10-12 闭环口径）:")
+        for seq, bad in review_gap:
+            print(f"  seq {seq}: {'; '.join(bad)}")
     if open_high:
         print(f"FAIL 高severity 未闭环: {open_high}")
         return 1
