@@ -502,5 +502,35 @@
     "default_tier": "standard",
     "route_hint": "cursor-sdk/composer-2.5",
     "route_policy": "backend-policy.json"
+  },
+  {
+    "ag": "ipd-qa-reviewer",
+    "file": "/home/cx/.cursor/agents/ipd-qa-reviewer.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "complex",
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json",
+    "route_note": "登记依据：总裁 2026-10-12 裁决「同意登记」。复算：该署名在 qa-defect-log 出现 60 次、gate-results run_by_ag 出现多次，此前未登记 ⇒ 签字缺口。"
+  },
+  {
+    "ag": "ipd-verifier",
+    "file": "/home/cx/.cursor/agents/ipd-verifier.md",
+    "old_model": "deepseek-v4-pro",
+    "capability": "qa",
+    "default_tier": "complex",
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json",
+    "route_note": "登记依据：总裁 2026-10-12 裁决。复算：独立校验席，已复跑 8 条编排者自跑门禁（reports/gate-rerun-2026-10-10.jsonl）。"
+  },
+  {
+    "ag": "chenxiaojiu",
+    "file": "/home/cx/.cursor/agents/chenxiaojiu.md",
+    "old_model": "qwen3.8-flash-next-q2_0",
+    "capability": "orchestration",
+    "default_tier": "complex",
+    "route_hint": "cursor-sdk/composer-2.5",
+    "route_policy": "backend-policy.json",
+    "route_note": "复算：git 提交身份真源 vcompany-git-authors.json 含「陈小九」；wo owner 32 次、commit 61 次；此前不在注册表 ⇒ 有产出无编制。"
   }
 ]
