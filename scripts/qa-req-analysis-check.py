@@ -50,7 +50,7 @@ def main() -> int:
         notes.append(f"G2 OR 真源: {or_src} ({len(or_ids)} 条)")
     else:
         or_ids = set()
-        fails.append(f"G2: OR 真源不存在 {OR_SOURCE}")
+        fails.append(f"G2: OR 真源不存在 {or_src}")
 
     # 需求行 = 表头为「OR|需求|验收…」或「ID|需求|验收标准…」的表格内的行
     req_rows: list[tuple[int, list[str], int]] = []
