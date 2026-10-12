@@ -33,8 +33,9 @@ def norm_seat(s):
     s = re.sub(r"[（(][^）)]*[）)]", "", s)
     s = re.sub(r"^(主线|主干|支线|独立席|席)\s*[·.]\s*", "", s)
     s = s.replace("-", "").replace(" ", "").strip()
-    alias = {"陈小九": "chenxiaojiu", "qa-chenzhenggu": "chenzhenggu",
-             "chen-zhengqi-te": "chenzhengqi", "陈正孤": "chenzhenggu",
+    s = re.sub(r"(qa|dev|ops|syseng|pm|po|vp|eng|te|flash)$", "", s)
+    alias = {"陈小九": "chenxiaojiu", "qachenzhenggu": "chenzhenggu",
+             "chenzhengqite": "chenzhengqi", "陈正孤": "chenzhenggu",
              "陈方瑟": "chenfangse", "陈正飞": "chenzhengfei",
              "陈正秋": "chenzhengqiu", "陈正齐": "chenzhengqi",
              "陈方源": "chenzhengluo"}
