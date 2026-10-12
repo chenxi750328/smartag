@@ -99,11 +99,11 @@ def main() -> int:
         else:
             fails.append(f"G2 L{idx}: 需求行无来源 OR 锚")
 
-    notes.append(f"需求行={len(req_rows)} 验收列可机械复算={g1_ok} OR 锚有效={g2_ok} jq 式检查={g4_checked}")
+    notes.append(f"需求行={len(req_rows)} 验收列可机械重新验证={g1_ok} OR 锚有效={g2_ok} jq 式检查={g4_checked}")
     notes.append(f"OR 真源集合={len(or_ids)}")
 
     print(f"TR1 requirement-analysis gate · {doc}")
-    print(f"  G1 验收列可机械复算 -> {'PASS' if not any(f.startswith('G1') for f in fails) else 'FAIL'}")
+    print(f"  G1 验收列可机械重新验证 -> {'PASS' if not any(f.startswith('G1') for f in fails) else 'FAIL'}")
     print(f"  G2 OR 锚齐套 -> {'PASS' if not any(f.startswith('G2') for f in fails) else 'FAIL'}")
     print(f"  G3 无占位符 -> {'PASS' if not any(f.startswith('G3') for f in fails) else 'FAIL'}")
     print(f"  G4 jq 式合法 -> {'PASS' if not any(f.startswith('G4') for f in fails) else 'FAIL'}")
