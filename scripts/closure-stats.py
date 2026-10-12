@@ -126,7 +126,7 @@ def main() -> int:
         for seq, bad in review_gap:
             print(f"  seq {seq}: {'; '.join(bad)}")
     if open_high:
-        print(f"FAIL 高severity 未闭环: {open_high}")
+        print(f"FAIL 签字缺口: 高severity 未闭环（缺提出人/总裁确认或独立复核席）: {open_high}")
         return 1
     if open_total:
         print(f"WARN {open_total} 条未闭环（非高severity）")
