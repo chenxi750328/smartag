@@ -25,6 +25,7 @@ GATES = [
     ("TESTS", None),
     ("CLOSURE", "scripts/closure-stats.py"),
     ("QA-SIGNATURE", "scripts/qa-signature-check.py"),
+    ("CHECKLIST", "scripts/checklist-gate.py"),
     ("RELIABILITY", "scripts/qa-reliability-check.py"),
     ("TR2-DECOMP", "scripts/qa-tr2-decomp-check.py"),
     ("REQ-ANALYSIS", "scripts/qa-req-analysis-check.py"),
