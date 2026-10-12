@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -19,7 +20,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DOC = ROOT / "submission/TR1-需求分析.md"
 OR_SOURCE = ROOT / "submission/tr1-or-list.json"
-EXEC_RE = re.compile(r"grep|python3|node|jq|exit|=|≥")
+# EXEC_RE 必须与检查单 REQ-04 / gates.py 同一集合，否则同一判据两套口径。
+EXEC_RE = re.compile(r"grep|python3|node|jq|exit|=|≥|pytest")
 PLACEHOLDER_RE = re.compile(r"_{4,}|\bTBD\b|待定义|待定|待补充")
 BAD_JQ_RE = re.compile(r"unique\s*==\s*\.")
 OR_ANCHOR_RE = re.compile(r"\bOR-[A-Z]{2,4}-\d{3}\b")
@@ -31,6 +33,9 @@ def cells_of(line: str) -> list[str]:
 
 def main() -> int:
     doc = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_DOC
+    # OR 真源可覆盖：检查单对象是 dptest 件时须显式指向其 ors.json，
+    # 否则默认 PASS 的是 smartag submission 件，不是检查单判据对象。
+    or_src = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(os.environ.get("OR_SOURCE", OR_SOURCE))
     if not doc.is_file():
         print(f"FAIL req-analysis: missing doc {doc}")
         return 1
@@ -40,8 +45,9 @@ def main() -> int:
     warns: list[str] = []
     notes: list[str] = []
 
-    if OR_SOURCE.is_file():
-        or_ids = {o["orId"] for o in json.loads(OR_SOURCE.read_text(encoding="utf-8")).get("ors", [])}
+    if or_src.is_file():
+        or_ids = {o["orId"] for o in json.loads(or_src.read_text(encoding="utf-8")).get("ors", [])}
+        notes.append(f"G2 OR 真源: {or_src} ({len(or_ids)} 条)")
     else:
         or_ids = set()
         fails.append(f"G2: OR 真源不存在 {OR_SOURCE}")
