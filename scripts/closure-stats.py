@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 from pathlib import Path
 
@@ -23,6 +24,21 @@ def norm_doc(d):
     """复算缺陷 2026-10-09 23:52：annotations 存 URL 编码 doc（PLAN-%E7%9B%AE…），
     replies/closes 存解码后的 doc ⇒ 键不匹配，闭环计数假低。统一归一化。"""
     return urllib.parse.unquote(str(d or ""))
+
+
+def norm_seat(s):
+    """复算落格（2026-10-12 编制去重）：席位署名三套并存（注册表罗马字 / 账本中文带后缀 /
+    git 身份），直接字符串比较会让「复核席 ≠ 答复作者」判据被同一人的不同写法绕过。"""
+    s = str(s or "").strip().lower()
+    s = re.sub(r"[（(][^）)]*[）)]", "", s)
+    s = re.sub(r"^(主线|主干|支线|独立席|席)\s*[·.]\s*", "", s)
+    s = s.replace("-", "").replace(" ", "").strip()
+    alias = {"陈小九": "chenxiaojiu", "qa-chenzhenggu": "chenzhenggu",
+             "chen-zhengqi-te": "chenzhengqi", "陈正孤": "chenzhenggu",
+             "陈方瑟": "chenfangse", "陈正飞": "chenzhengfei",
+             "陈正秋": "chenzhengqiu", "陈正齐": "chenzhengqi",
+             "陈方源": "chenzhengluo"}
+    return alias.get(s, s)
 
 
 def rows(p: Path) -> list[dict]:
@@ -84,11 +100,11 @@ def main() -> int:
             bad = []
             if not rv:
                 bad.append("缺独立复核席")
-            elif rv == str(last.get("verified_by_ag") or ""):
+            elif norm_seat(rv) == norm_seat(last.get("verified_by_ag")):
                 bad.append("复核席=答复作者(自我质检)")
-            elif rv == signer:
+            elif norm_seat(rv) == norm_seat(signer):
                 bad.append("复核席=确认人(自我质检)")
-            if proposer and signer and signer != proposer and signer not in ("总裁", "陈菩提"):
+            if proposer and signer and norm_seat(signer) != norm_seat(proposer) and signer not in ("总裁", "陈菩提"):
                 bad.append("确认人非提出人亦非总裁")
             if bad:
                 incomplete.append(a.get("seq"))
