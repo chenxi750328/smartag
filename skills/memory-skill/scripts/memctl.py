@@ -44,7 +44,8 @@ def call(base: str, path: str, payload: dict | None, ag: str, timeout: int = 120
 def main() -> int:
     ap = argparse.ArgumentParser(add_help=True)
     ap.add_argument("cmd", choices=["list", "create", "append", "search", "forget", "ingest",
-                                    "file-put", "file-get", "file-list", "file-forget", "health"])
+                                    "file-put", "file-get", "file-list", "file-forget",
+                                    "file-read", "file-write", "file-patch", "health"])
     ap.add_argument("--ag", default=os.environ.get("MEM_AG", ""), help="编制 id（必需）")
     ap.add_argument("--clone", default=os.environ.get("MEM_CLONE", ""), help="分身 id（可选）")
     ap.add_argument("--text")
@@ -64,6 +65,12 @@ def main() -> int:
     ap.add_argument("--prefix", default="")
     ap.add_argument("--content-type", default="")
     ap.add_argument("--hash", default="")
+    ap.add_argument("--append", default="")
+    ap.add_argument("--old", default="")
+    ap.add_argument("--new", default="")
+    ap.add_argument("--start-line", type=int, default=0)
+    ap.add_argument("--end-line", type=int, default=0)
+    ap.add_argument("--base-version", type=int, default=0)
     a = ap.parse_args()
 
     if a.cmd == "health":
@@ -151,6 +158,39 @@ def main() -> int:
         r = call(MEM0, q, None, principal)
         for x in r.get("items") or []:
             print(f"- {x.get('key') or x.get('id')}｜{x.get('size')}B｜{x.get('content_type')}｜{str(x.get('created_at'))[:16]}")
+        return 0
+    if a.cmd == "file-read":
+        if not a.key and not a.id:
+            raise SystemExit("file-read 需要 --key 或 --id")
+        q = f"/file/read?key={urllib.parse.quote(a.key)}" if a.key else f"/file/read?id={urllib.parse.quote(a.id)}"
+        r = call(MEM0, q, None, principal)
+        print(f"v{r.get('version')}｜{r.get('content_type')}")
+        print(r.get("text") if r.get("text") is not None else f"<base64 {len(r.get('base64') or '')} 字符>")
+        return 0
+    if a.cmd == "file-write":
+        if not a.key or a.content == "":
+            raise SystemExit("file-write 需要 --key 和 --content")
+        body = {"key": a.key, "content": a.content}
+        if a.base_version:
+            body["base_version"] = a.base_version
+        r = call(MEM0, "/file/write", body, principal, timeout=300)
+        print(f"已写：{r.get('key')}｜v{r.get('version')}")
+        return 0
+    if a.cmd == "file-patch":
+        if not a.key:
+            raise SystemExit("file-patch 需要 --key")
+        body = {"key": a.key}
+        if a.append:
+            body["append"] = a.append.replace("\\n", "\n")
+        if a.old:
+            body["old"] = a.old
+            body["new"] = a.new
+        if a.start_line:
+            body["start_line"] = a.start_line
+            body["end_line"] = a.end_line or a.start_line
+            body["content"] = a.content
+        r = call(MEM0, "/file/patch", body, principal, timeout=300)
+        print(f"已改：{r.get('key')}｜v{r.get('version')}")
         return 0
     if a.cmd == "file-forget":
         if not a.id:

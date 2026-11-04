@@ -34,7 +34,7 @@ memctl.py file-get --ag <ag_id> --id <file_id>        # 取回原件
 | 前缀 | 是什么 | 什么时候用 |
 |---|---|---|
 | `mem_*` | **记忆条目**：一句自包含的事实/结论/进度 | 记住决定、约定、教训、进展 |
-| `file_*` | **文件**：文档、代码、图片、PDF、压缩包（任意类型） | 存原件 + 可回原文；文本类可切片检索 |
+| `file_*` | **文件**：文档、代码、图片、PDF、压缩包（任意类型） | 像文件一样读写：read / write / patch / append |
 
 **判断法**：能写成一句话 → `mem`；是一整份文件 → `file`。
 
@@ -90,6 +90,13 @@ memctl.py file-list --ag <ag_id> --prefix daily/
 memctl.py file-get --ag <ag_id> --id <file_id>
 # 标记失效（软删）
 memctl.py file-forget --ag <ag_id> --id <file_id> --reason "过期"
+# 读 / 改（像普通文件一样，不用整份替换）
+memctl.py file-read  --ag <ag_id> --key kb/report
+memctl.py file-write --ag <ag_id> --key kb/report --content "整份新内容"
+memctl.py file-patch --ag <ag_id> --key kb/report --old "旧片段" --new "新片段"
+memctl.py file-patch --ag <ag_id> --key kb/report --start-line 12 --end-line 12 --content "替换这一行"
+memctl.py file-patch --ag <ag_id> --key kb/report --append "追加到末尾\n"
+
 # 文本切片入库（远程平台用 --content；--path 只在文件位于服务端本机时可用）
 memctl.py ingest --ag <ag_id> --content "# 标题\n正文…" --name notes/xxx.md
 memctl.py ingest --ag <ag_id> --path docs/05-design/COG可替换组件架构_V1.md   # 仅本机
