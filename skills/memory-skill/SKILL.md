@@ -19,6 +19,16 @@ platforms: [dsh, cursor, openclaw, generic]
 
 **如果你看到 `path` 参数，那只是本机便捷入口，不代表语义是本地文件 I/O。**
 
+**内容只需要传一次**：`file_put` 存下后拿到 `id/hash`，之后所有操作（切片入库、取回、列举、删除）都用 id/hash 引用，不用重复上传。
+
+```bash
+# 首次：上传一次
+memctl.py file-put --ag <ag_id> --path report.pdf --key kb/report        → 返回 id
+# 之后：只传 id
+memctl.py ingest   --ag <ag_id> --id <file_id>        # 切片入库，不再传内容
+memctl.py file-get --ag <ag_id> --id <file_id>        # 取回原件
+```
+
 ## 0.1 两种东西，别混
 
 | 前缀 | 是什么 | 什么时候用 |

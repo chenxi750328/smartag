@@ -159,7 +159,9 @@ def main() -> int:
         print(f"已标记失效: {r.get('id')}" if r.get("ok") else f"失败: {r}")
         return 0
     if a.cmd == "ingest":
-        if a.content:
+        if a.id or a.hash:
+            body = {"id": a.id or "", "hash": a.hash or "", "scope": a.scope or "seat"}
+        elif a.content:
             body = {"content": a.content, "name": a.name, "scope": a.scope or "seat"}
         elif a.path:
             body = {"path": a.path, "scope": a.scope or "seat"}
