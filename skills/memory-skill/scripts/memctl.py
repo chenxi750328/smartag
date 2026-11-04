@@ -50,6 +50,8 @@ def main() -> int:
     ap.add_argument("--text")
     ap.add_argument("--query")
     ap.add_argument("--path")
+    ap.add_argument("--content", default="")
+    ap.add_argument("--name", default="inline")
     ap.add_argument("--id")
     ap.add_argument("--reason", default="")
     ap.add_argument("--tags", default="")
@@ -157,9 +159,13 @@ def main() -> int:
         print(f"已标记失效: {r.get('id')}" if r.get("ok") else f"失败: {r}")
         return 0
     if a.cmd == "ingest":
-        if not a.path:
-            raise SystemExit("ingest 需要 --path")
-        r = call(COG, "/ingest", {"path": a.path, "scope": a.scope or "seat"}, principal, timeout=300)
+        if a.content:
+            body = {"content": a.content, "name": a.name, "scope": a.scope or "seat"}
+        elif a.path:
+            body = {"path": a.path, "scope": a.scope or "seat"}
+        else:
+            raise SystemExit("ingest 需要 --content（文本）或 --path（服务端本机文件）")
+        r = call(COG, "/ingest", body, principal, timeout=300)
         print(f"已入库：{r.get('path')}｜切片 {r.get('chunks')} 片｜写入 {r.get('written')} 条")
         return 0
     return 1

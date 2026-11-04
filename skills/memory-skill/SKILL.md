@@ -9,7 +9,17 @@ platforms: [dsh, cursor, openclaw, generic]
 
 > 一套存储、一套接口，多个平台共用。**同名 AG 在不同平台看到的是同一份记忆。**
 
-## 0. 两种东西，别混
+## 0. 重要：这是「服务」，不是本地文件读写
+
+```
+所有工具都是对**记忆服务**的调用（MCP / HTTP），不是操作调用方本机的文件。
+  · 远程平台（Cursor/OpenClaw/别的机器）：传 content / content_base64
+  · 只有「文件恰好就在服务端本机」时，才用 path（脚本/本机工具场景）
+```
+
+**如果你看到 `path` 参数，那只是本机便捷入口，不代表语义是本地文件 I/O。**
+
+## 0.1 两种东西，别混
 
 | 前缀 | 是什么 | 什么时候用 |
 |---|---|---|
@@ -49,10 +59,13 @@ memctl.py list --ag <ag_id> [--clone <clone_id>] --limit 15
 # ② 干活中：追加一条进度
 memctl.py append --ag <ag_id> --text "TR2 评审已提交，等陈方弦回复" --kind state
 
-# ③ 记住一条事实
+# ③ 文件入库（远程/跨平台：送 content，不要传 path）
+memctl.py ingest --ag <ag_id> --content "# 标题\n正文…" --name notes/xxx.md
+
+# ④ 记住一条事实
 memctl.py create --ag <ag_id> --text "陈正共是类脑项目 PL" --scope company
 
-# ④ 检索（要证据就加 --evidence，返回文件:行号）
+# ⑤ 检索（要证据就加 --evidence，返回文件:行号）
 memctl.py search --ag <ag_id> --query "端口契约" --evidence
 ```
 
@@ -67,8 +80,9 @@ memctl.py file-list --ag <ag_id> --prefix daily/
 memctl.py file-get --ag <ag_id> --id <file_id>
 # 标记失效（软删）
 memctl.py file-forget --ag <ag_id> --id <file_id> --reason "过期"
-# 文本文件切片入库（可检索、带行号）
-memctl.py ingest --ag <ag_id> --path docs/05-design/COG可替换组件架构_V1.md --scope seat
+# 文本切片入库（远程平台用 --content；--path 只在文件位于服务端本机时可用）
+memctl.py ingest --ag <ag_id> --content "# 标题\n正文…" --name notes/xxx.md
+memctl.py ingest --ag <ag_id> --path docs/05-design/COG可替换组件架构_V1.md   # 仅本机
 ```
 
 ## 4. 全量命令
