@@ -8,7 +8,7 @@
 # ══════════ 变量区（项目只填这里） ══════════
 PROJECT_NAME="SmartAG"            # 项目名（如 SmartAG）
 PROJECT_ROOT="/home/cx/smartag"            # 项目根目录绝对路径
-ZONES_CHECK_CMD="python3 /tmp/wt-0969-0974/tools/zones-check.py --policy /tmp/wt-0969-0974/data/git-policy.json --project smartag"                         # 可选：四区机检命令（如 python3 /home/cx/dptest/tools/zones-check.py --project smartag）；留空=跳过并记待补
+ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project smartag"                         # 可选：四区机检命令（如 python3 /home/cx/dptest/tools/zones-check.py --project smartag）；留空=跳过并记待补
 CI_TEST_CMD="python3 -m pytest tests -q"                             # 项目单元/固定冒烟命令（如 python3 -m pytest tests -q）；留空=跳过并记待补
 # ══════════ 变量区完 ══════════
 
