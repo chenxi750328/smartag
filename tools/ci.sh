@@ -9,6 +9,7 @@
 PROJECT_NAME="SmartAG"            # 项目名（如 SmartAG）
 PROJECT_ROOT="/home/cx/smartag"            # 项目根目录绝对路径
 ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project smartag"                         # 可选：四区机检命令（如 python3 /home/cx/dptest/tools/zones-check.py --project smartag）；留空=跳过并记待补
+PROD_VERSION_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/prod-version-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project smartag"
 CI_TEST_CMD="python3 src/engine/artifacts/rt-001-item-count.test.py"                             # 项目单元/固定冒烟命令（如 python3 -m pytest tests -q）；留空=跳过并记待补
 # ══════════ 变量区完 ══════════
 
@@ -31,6 +32,7 @@ run "Shell 语法（tools/*.sh scripts/*.sh）" bash -c 'n=0; for f in tools/*.s
 
 echo "[2] 四区声明机检（zones-check）"
 if [ -n "$ZONES_CHECK_CMD" ]; then run "zones-check（$PROJECT_NAME）" bash -c "$ZONES_CHECK_CMD"; else skip "zones-check 未配置（变量区 ZONES_CHECK_CMD）"; fi
+if [ -n "$PROD_VERSION_CMD" ]; then run "prod-version-check（$PROJECT_NAME）" bash -c "$PROD_VERSION_CMD"; else skip "prod-version-check 未配置（变量区 PROD_VERSION_CMD）"; fi
 
 echo "[3] 项目测试（单元/固定冒烟）"
 if [ -n "$CI_TEST_CMD" ]; then run "$PROJECT_NAME 测试集" bash -c "$CI_TEST_CMD"; else skip "项目测试未配置（变量区 CI_TEST_CMD）"; fi
