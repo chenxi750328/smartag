@@ -11,7 +11,7 @@ PROJECT_ROOT="/home/cx/smartag"            # 项目根目录绝对路径
 ZONES_PROJECT="smartag"
 ZONES_CHECK_CMD=""
 PROD_VERSION_CMD=""
-CI_TEST_CMD="python3 src/engine/artifacts/rt-001-item-count.test.py"                             # 项目单元/固定冒烟命令（如 python3 -m pytest tests -q）；留空=跳过并记待补
+CI_TEST_CMD="python3 src/engine/artifacts/rt-001-item-count.test.py && bash tools/_test-ci.sh" # 项目单元/固定冒烟命令（如 python3 -m pytest tests -q）；留空=跳过并记待补
 # ══════════ 变量区完 ══════════
 
 
