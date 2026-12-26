@@ -107,7 +107,7 @@ def main():
     rtxt = open(rp, encoding="utf-8").read() if os.path.exists(rp) else ""
     ck("二阶 requirements.txt 存在（依赖锁）", os.path.exists(rp))
     for pin in ("mem0ai==2.2.1", "fastembed==0.9.1", "qdrant-client==1.20.0",
-                "torch==2.15.0", "transformers==5.22.1"):
+                "torch==2.15.0+cpu", "transformers==5.22.1"):
         ck("二阶 requirements.txt pin %s" % pin, pin in rtxt, rtxt[:160])
     ck("二阶 init 脚本按 -r requirements.txt 安装（不再裸包名）",
        '-r "$ROOT/requirements.txt"' in txt and "pip install -q --disable-pip-version-check mem0ai" not in txt)
@@ -122,7 +122,7 @@ def main():
                             " m.version('torch'), m.version('transformers'))"],
                            capture_output=True, text=True)
         parts = r.stdout.strip().split()
-        # torch 生产装的是 2.15.0+cpu（本地标签构建），与锁 2.15.0 比基版本号（QA 返工口径）
+        # torch 生产装 2.15.0+cpu、锁也是 2.15.0+cpu；比基版本号容忍构建变体（QA 返工口径）
         ck("二阶 已装版本与 pin 一致（mem0ai/fastembed/qdrant-client/torch/transformers）",
            len(parts) == 5 and parts[:3] == ["2.2.1", "0.9.1", "1.20.0"]
            and parts[3].split("+", 1)[0] == "2.15.0" and parts[4].split("+", 1)[0] == "5.22.1",
@@ -139,11 +139,19 @@ def main():
     # ── QA 返工（TSK-DEL-1128 第二席 2026-12-27 chat-20261227-003016-f5dfaf）──
     # 证据：reports/evidence/TSK-DEL-1128-qa-verify-chenfangse-20261227 失败2
     # （全新 venv 缺 torch/transformers ⇒ mem0-api ImportError: HuggingFaceReranker）
-    ck("QA返工 requirements.txt 锁 torch==2.15.0（mem0-api reranker 需要）", "torch==2.15.0" in rtxt, rtxt[:200])
+    ck("QA返工 requirements.txt 锁 torch==2.15.0+cpu（mem0-api reranker 需要，与生产一致）",
+       "torch==2.15.0+cpu" in rtxt, rtxt[:200])
     ck("QA返工 requirements.txt 锁 transformers==5.22.1", "transformers==5.22.1" in rtxt, rtxt[:200])
     ck("QA返工 init 依赖导入检查含 torch/transformers",
        "import mem0, fastembed, qdrant_client, torch, transformers" in txt)
     ck("QA返工 init 失败提示含 PIP_INDEX_URL 镜像指引", "PIP_INDEX_URL" in txt)
+    # +cpu wheel 只在 pytorch CPU 索引：init 两处 pip 安装都必须带 --extra-index-url
+    ck("QA返工 init 定义 TORCH_INDEX_URL（pytorch CPU 索引，可覆盖）",
+       'TORCH_INDEX_URL="${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}"' in txt)
+    ck("QA返工 init 两处 pip 安装都带 --extra-index-url \"$TORCH_INDEX_URL\"",
+       txt.count('--extra-index-url "$TORCH_INDEX_URL"') == 2,
+       "count=%d" % txt.count('--extra-index-url "$TORCH_INDEX_URL"'))
+    ck("QA返工 requirements.txt 注明 +cpu 需 pytorch CPU 索引", "download.pytorch.org/whl/cpu" in rtxt)
     # 一阶·修前必红：旧严格串比对会把生产 torch 2.15.0+cpu 判成与锁 2.15.0 不一致
     old = subprocess.run([sys.executable, "-c",
                           "got='2.15.0+cpu'; ver='2.15.0';"
@@ -173,8 +181,10 @@ def main():
     rm = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
     ck("QA返工 README 含 PIP_INDEX_URL 阿里云镜像示例",
        "PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/" in rm)
-    ck("QA返工 README 快速开始列 torch/transformers 锁",
-       "torch==2.15.0" in rm and "transformers==5.22.1" in rm)
+    ck("QA返工 README 快速开始列 torch/transformers 锁（torch +cpu）",
+       "torch==2.15.0+cpu" in rm and "transformers==5.22.1" in rm)
+    ck("QA返工 README 注明 torch +cpu 的 --extra-index-url 来源",
+       "--extra-index-url" in rm and "download.pytorch.org/whl/cpu" in rm)
 
     print(f"\n结论：{'✅' if NG == 0 else '❌'} 通过 {OK} / 失败 {NG}")
     return 0 if NG == 0 else 1

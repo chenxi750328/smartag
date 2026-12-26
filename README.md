@@ -45,7 +45,9 @@ tests/           41 个用例
 ```bash
 # 0. 干净 clone 初始化（TSK-DEL-1128）：建 node_modules 软链、DSH_HOME/sessions/token、
 #    装 mem0 依赖（版本锁在 requirements.txt：mem0ai==2.2.1 / fastembed==0.9.1 / qdrant-client==1.20.0
-#    / torch==2.15.0 / transformers==5.22.1，后两者为 mem0-api HuggingFace reranker 所需）、
+#    / torch==2.15.0+cpu / transformers==5.22.1，后两者为 mem0-api HuggingFace reranker 所需；
+#    torch +cpu 的 wheel 在 pytorch 官方 CPU 索引，init 自动带 --extra-index-url
+#    https://download.pytorch.org/whl/cpu，手动 pip 安装需同参数）、
 #    起 mem0-api(8766)、写入并查询一条测试记录（scope=private，不污染共享库）
 #    国内网络提示（QA 2026-12-27 实测：pypi.org 25s 超时、阿里云镜像 200）：
 #    export PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ 后再跑 init（pip 遵循该环境变量）

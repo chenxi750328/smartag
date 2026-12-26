@@ -63,17 +63,23 @@ if [ -z "$PY" ]; then
     PY="$ROOT/.venv-mem0/bin/python"
   fi
 fi
+# TSK-DEL-1128 QA 返工（2026-12-27）：torch 锁 +cpu 本地版本（与生产一致），wheel 只在
+# pytorch 官方 CPU 索引；plain torch 2.15.0 会连带 15 个 nvidia-* CUDA 包（数 GB 死重，
+# reranker 只用 CPU，不取）。本机实测 download.pytorch.org 可达 12MB/s；可 TORCH_INDEX_URL 覆盖。
+TORCH_INDEX_URL="${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}"
 if [ ! -x "$PY" ]; then
   say "未发现 mem0 venv，创建 $ROOT/.venv-mem0 并按 requirements.txt 安装依赖（版本已锁）"
   python3 -m venv "$ROOT/.venv-mem0" || fail "venv 创建失败"
-  "$ROOT/.venv-mem0/bin/pip" install -q --disable-pip-version-check -r "$ROOT/requirements.txt" \
-    || fail "pip 安装依赖失败（pip install -r requirements.txt）"
+  "$ROOT/.venv-mem0/bin/pip" install -q --disable-pip-version-check \
+    --extra-index-url "$TORCH_INDEX_URL" -r "$ROOT/requirements.txt" \
+    || fail "pip 安装依赖失败（pip install -r requirements.txt；torch +cpu 需 pytorch CPU 索引，init 已自动带 --extra-index-url）"
   PY="$ROOT/.venv-mem0/bin/python"
 fi
 if ! "$PY" -c "import mem0, fastembed, qdrant_client, torch, transformers" >/dev/null 2>&1; then
   say "mem0 依赖不全，按 requirements.txt 安装（版本已锁）"
   # QA 2026-12-27 实测：本机 pypi.org 不可达时先 export PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ 再重跑
-  "$PY" -m pip install -q --disable-pip-version-check -r "$ROOT/requirements.txt" \
+  "$PY" -m pip install -q --disable-pip-version-check \
+    --extra-index-url "$TORCH_INDEX_URL" -r "$ROOT/requirements.txt" \
     || fail "pip 安装依赖失败（pip install -r requirements.txt；国内网络可设 PIP_INDEX_URL 镜像后重跑）"
 fi
 # TSK-DEL-1128 AC0：版本锁校验 —— 已装版本必须与 requirements.txt 的 pin 一致

@@ -4,13 +4,17 @@
 #   （tools/mem0-api.py:300-301，BAAI/bge-reranker-base）需要 torch/transformers，
 #   漏锁 ⇒ 全新 venv 起 mem0-api ImportError ⇒ 补锁以下两项。
 # 版本口径：生产 ~/.venvs/mem0 实测 torch 2.15.0+cpu、transformers 5.22.1。
-#   PyPI/阿里云镜像只有 plain torch 2.15.0 wheel（无 +cpu 本地版本标签），
-#   故此处锁基版本号；init 版本校验比对基版本号（容忍 +本地标签构建变体，
-#   见 scripts/init-runtime.sh PYCHK 段），生产 2.15.0+cpu 与净装 2.15.0 均通过。
+#   torch 锁 +cpu 本地版本（与生产完全一致）：+cpu wheel 只在 pytorch 官方 CPU 索引
+#   https://download.pytorch.org/whl/cpu（init-runtime.sh 自动带 --extra-index-url；
+#   本机实测可达 12MB/s，2026-12-27）；手动安装需同参数：
+#   pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+#   为何不锁 plain torch 2.15.0：PyPI/阿里云只有 plain wheel，但 dry-run 解析实测
+#   它会连带 15 个 nvidia-* CUDA 包共 29 个包（数 GB 死重；reranker 只用 CPU）。
+#   init 版本校验比对基版本号（容忍 +本地标签构建变体，见 scripts/init-runtime.sh PYCHK 段）。
 # 国内网络（QA 实测：pypi.org 25s 超时、清华 403、阿里云 200）：
 #   export PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ 后再跑 init
 fastembed==0.9.1
 mem0ai==2.2.1
 qdrant-client==1.20.0
-torch==2.15.0
+torch==2.15.0+cpu
 transformers==5.22.1
