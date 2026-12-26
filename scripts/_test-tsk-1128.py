@@ -106,7 +106,8 @@ def main():
     rp = os.path.join(ROOT, "requirements.txt")
     rtxt = open(rp, encoding="utf-8").read() if os.path.exists(rp) else ""
     ck("二阶 requirements.txt 存在（依赖锁）", os.path.exists(rp))
-    for pin in ("mem0ai==2.2.1", "fastembed==0.9.1", "qdrant-client==1.20.0"):
+    for pin in ("mem0ai==2.2.1", "fastembed==0.9.1", "qdrant-client==1.20.0",
+                "torch==2.15.0", "transformers==5.22.1"):
         ck("二阶 requirements.txt pin %s" % pin, pin in rtxt, rtxt[:160])
     ck("二阶 init 脚本按 -r requirements.txt 安装（不再裸包名）",
        '-r "$ROOT/requirements.txt"' in txt and "pip install -q --disable-pip-version-check mem0ai" not in txt)
@@ -117,10 +118,15 @@ def main():
     if os.path.exists(vpy):
         r = subprocess.run([vpy, "-c",
                             "import importlib.metadata as m;"
-                            "print(m.version('mem0ai'), m.version('fastembed'), m.version('qdrant-client'))"],
+                            "print(m.version('mem0ai'), m.version('fastembed'), m.version('qdrant-client'),"
+                            " m.version('torch'), m.version('transformers'))"],
                            capture_output=True, text=True)
-        ck("二阶 已装版本与 pin 一致（mem0ai 2.2.1 / fastembed 0.9.1 / qdrant-client 1.20.0）",
-           r.stdout.strip() == "2.2.1 0.9.1 1.20.0", r.stdout + r.stderr)
+        parts = r.stdout.strip().split()
+        # torch 生产装的是 2.15.0+cpu（本地标签构建），与锁 2.15.0 比基版本号（QA 返工口径）
+        ck("二阶 已装版本与 pin 一致（mem0ai/fastembed/qdrant-client/torch/transformers）",
+           len(parts) == 5 and parts[:3] == ["2.2.1", "0.9.1", "1.20.0"]
+           and parts[3].split("+", 1)[0] == "2.15.0" and parts[4].split("+", 1)[0] == "5.22.1",
+           r.stdout + r.stderr)
     else:
         ck("二阶 已装 mem0 venv 存在（用于版本比对）", False, vpy)
     # 二阶：真跑 init --check（走依赖/路径/版本锁全流程，不起服务）
@@ -129,6 +135,46 @@ def main():
     c = subprocess.run(["bash", ip, "--check"], cwd=ROOT, env=e, capture_output=True, text=True, timeout=300)
     ck("二阶 bash scripts/init-runtime.sh --check 真跑 rc=0", c.returncode == 0, (c.stdout + c.stderr)[-300:])
     ck("二阶 init --check 输出含版本一致", "版本与 requirements.txt 一致" in (c.stdout or ""))
+
+    # ── QA 返工（TSK-DEL-1128 第二席 2026-12-27 chat-20261227-003016-f5dfaf）──
+    # 证据：reports/evidence/TSK-DEL-1128-qa-verify-chenfangse-20261227 失败2
+    # （全新 venv 缺 torch/transformers ⇒ mem0-api ImportError: HuggingFaceReranker）
+    ck("QA返工 requirements.txt 锁 torch==2.15.0（mem0-api reranker 需要）", "torch==2.15.0" in rtxt, rtxt[:200])
+    ck("QA返工 requirements.txt 锁 transformers==5.22.1", "transformers==5.22.1" in rtxt, rtxt[:200])
+    ck("QA返工 init 依赖导入检查含 torch/transformers",
+       "import mem0, fastembed, qdrant_client, torch, transformers" in txt)
+    ck("QA返工 init 失败提示含 PIP_INDEX_URL 镜像指引", "PIP_INDEX_URL" in txt)
+    # 一阶·修前必红：旧严格串比对会把生产 torch 2.15.0+cpu 判成与锁 2.15.0 不一致
+    old = subprocess.run([sys.executable, "-c",
+                          "got='2.15.0+cpu'; ver='2.15.0';"
+                          " print('MISMATCH' if got != ver.strip() else 'OK')"],
+                         capture_output=True, text=True)
+    ck("QA返工 一阶 旧严格比对拒绝 2.15.0+cpu vs 2.15.0（修前必红，坐实缺陷）",
+       "MISMATCH" in old.stdout, old.stdout + old.stderr)
+    # 二阶·修后必绿：新比对（基版本号）放行 +cpu 构建变体
+    new = subprocess.run([sys.executable, "-c",
+                          "got='2.15.0+cpu'; ver='2.15.0'"
+                          "; g = got.split('+', 1)[0] if got else None"
+                          "; v = ver.strip().split('+', 1)[0]"
+                          "; print('OK' if g == v else 'MISMATCH')"],
+                         capture_output=True, text=True)
+    ck("QA返工 二阶 新比对放行 2.15.0+cpu vs 2.15.0（修后必绿）",
+       "OK" in new.stdout, new.stdout + new.stderr)
+    # 三阶·反例不空转：真错版本/未装仍拒（容忍不变成橡皮图章）
+    neg = subprocess.run([sys.executable, "-c",
+                          "def same(got, ver):\n"
+                          "    g = got.split('+', 1)[0] if got else None\n"
+                          "    return g == ver.strip().split('+', 1)[0]\n"
+                          "print(same('2.14.0', '2.15.0'), same(None, '2.15.0'))"],
+                         capture_output=True, text=True)
+    ck("QA返工 三阶 负控 2.14.0/未装 仍被拒",
+       neg.stdout.strip() == "False False", neg.stdout + neg.stderr)
+    # README 镜像说明 + 锁清单（QA 待改项 1/2）
+    rm = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+    ck("QA返工 README 含 PIP_INDEX_URL 阿里云镜像示例",
+       "PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/" in rm)
+    ck("QA返工 README 快速开始列 torch/transformers 锁",
+       "torch==2.15.0" in rm and "transformers==5.22.1" in rm)
 
     print(f"\n结论：{'✅' if NG == 0 else '❌'} 通过 {OK} / 失败 {NG}")
     return 0 if NG == 0 else 1

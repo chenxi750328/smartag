@@ -70,10 +70,11 @@ if [ ! -x "$PY" ]; then
     || fail "pip 安装依赖失败（pip install -r requirements.txt）"
   PY="$ROOT/.venv-mem0/bin/python"
 fi
-if ! "$PY" -c "import mem0, fastembed, qdrant_client" >/dev/null 2>&1; then
+if ! "$PY" -c "import mem0, fastembed, qdrant_client, torch, transformers" >/dev/null 2>&1; then
   say "mem0 依赖不全，按 requirements.txt 安装（版本已锁）"
+  # QA 2026-12-27 实测：本机 pypi.org 不可达时先 export PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/ 再重跑
   "$PY" -m pip install -q --disable-pip-version-check -r "$ROOT/requirements.txt" \
-    || fail "pip 安装依赖失败（pip install -r requirements.txt）"
+    || fail "pip 安装依赖失败（pip install -r requirements.txt；国内网络可设 PIP_INDEX_URL 镜像后重跑）"
 fi
 # TSK-DEL-1128 AC0：版本锁校验 —— 已装版本必须与 requirements.txt 的 pin 一致
 if ! "$PY" - "$ROOT/requirements.txt" <<'PYCHK'
@@ -88,7 +89,11 @@ for line in open(sys.argv[1], encoding="utf-8"):
         got = md.version(name.strip())
     except Exception:
         got = None
-    if got != ver.strip():
+    # TSK-DEL-1128 QA 返工（2026-12-27）：版本锁比对基版本号，容忍 +本地标签构建变体
+    # （生产 torch=2.15.0+cpu；PyPI/阿里云镜像只有 plain 2.15.0 wheel；净装与生产均须通过）
+    g = got.split("+", 1)[0] if got else None
+    v = ver.strip().split("+", 1)[0]
+    if g != v:
         bad.append("%s 期望 %s 实际 %s" % (name.strip(), ver.strip(), got))
 if bad:
     print("依赖版本与 requirements.txt 不一致：" + "; ".join(bad))
