@@ -7,3 +7,6 @@ node_modules/
 .DS_Store
 site/data/*.bak
 data/feishu-config.json
+# TSK-DEL-1106：数据与报告不进 git（台账数据与记忆数据留本机）
+data/
+reports/
