@@ -19,7 +19,9 @@ import re
 import subprocess
 from collections import defaultdict
 
-SESSIONS = "/home/cx/.dsh-02/sessions"
+# TSK-DEL-1128：默认路径由 SESSIONS / DSH_HOME 环境变量推导（缺省 ~/.dsh-02），不硬编码绝对路径
+DSH_HOME = os.environ.get("DSH_HOME") or os.path.expanduser("~/.dsh-02")
+SESSIONS = os.environ.get("SESSIONS") or os.path.join(DSH_HOME, "sessions")
 MAGIC = b"\x28\xb5\x2f\xfd"
 
 DESIGN_VERBS = re.compile(

@@ -43,6 +43,12 @@ tests/           41 个用例
 ## 快速开始
 
 ```bash
+# 0. 干净 clone 初始化（TSK-DEL-1128）：建 node_modules 软链、DSH_HOME/sessions/token、
+#    装 mem0 依赖（venv）、起 mem0-api(8766)、写入并查询一条测试记录
+bash scripts/init-runtime.sh
+bash scripts/init-runtime.sh --check      # 只查依赖/路径，不起服务
+python3 scripts/verify-runtime-paths.py   # 路径自检（缺哪个路径/环境变量逐条报，非零退出）
+
 # 1. 起网关（多后端路由）
 python3 src/gateway/gateway.py            # 0.0.0.0:8100，token 鉴权
 
@@ -72,7 +78,7 @@ python3 -m unittest discover -s tests -v
 | | 凭据 | `~/.dsh/.credentials.yaml` | DeepSeek key；可用 `DS_KEY_FILE` 覆盖 |
 | | 本地模型 | Strata 或 Ollama 在跑 | `127.0.0.1:8080` / `127.0.0.1:11434` |
 | `src/metrics/cog-golden.py` | `zstd` CLI | 1.4+ | 会话日志是多帧 zstd，Python 3.12 的 zlib 不支持 zstd |
-| | 会话目录 | `~/.dsh-02/sessions` | 可用 `SESSIONS` 环境变量覆盖 |
+| | 会话目录 | `$DSH_HOME/sessions`（**示例**：本机缺省 `~/.dsh-02/sessions`） | 可用 `SESSIONS` / `DSH_HOME` 环境变量覆盖；不再硬编码绝对路径 |
 | `src/metrics/cog-judge.py` | Python | 3.10+ | 标准库 |
 | `src/metrics/cog-verdict-from-git.py` | `git` | 任意 | 只读 `git log` |
 | `src/metrics/wo-audit.py` | Python | 3.10+ | 只读 WO JSON |
@@ -84,11 +90,16 @@ python3 -m unittest discover -s tests -v
 
 | 变量 | 默认 | 作用 |
 |---|---|---|
+| `DSH_HOME` / `DSH02_HOME` | `~/.dsh-02`（示例；按机器） | DSH 运行家目录，所有下表的路径默认值由它推导（不再硬编码绝对路径） |
+| `SESSIONS` | `$DSH_HOME/sessions` | 会话目录（cog-golden / router 用） |
 | `GATEWAY_PORT` | 8100 | 网关端口 |
-| `GATEWAY_TOKEN_FILE` | `~/.dsh-02/gateway-token` | 鉴权 token 文件（自动生成） |
-| `DS_KEY_FILE` | `~/.dsh/.credentials.yaml` | DeepSeek key 来源 |
+| `GATEWAY_TOKEN_FILE` | `$DSH_HOME/gateway-token`（缺省 `~/.dsh-02/gateway-token`，示例） | 鉴权 token 文件（自动生成） |
+| `DS_KEY_FILE` | `~/.dsh/.credentials.yaml`（示例） | DeepSeek key 来源 |
 | `GATEWAY_UPSTREAM_PROXY` | 空 | 远端后端代理 |
 | `SMARTAG_PORT` | 8300 | 度量面板端口 |
+| `MEM_EXTRACT_SESSION_GLOB` | `$DSH_HOME/sessions/*/*/session.v4.jsonl.zstd` | memory-extract 会话日志 glob |
+
+> 上面带 `~/.dsh-02` 的值都是**示例**（默认值/本机常见位置），一律可用对应环境变量覆盖。
 
 ## 测试
 

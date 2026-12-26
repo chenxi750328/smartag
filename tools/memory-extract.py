@@ -32,9 +32,11 @@ LLM = os.environ.get("MEM_EXTRACT_LLM", "http://127.0.0.1:8310/v1/chat/completio
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from active_backend import active_model
 MODEL = os.environ.get("MEM_EXTRACT_MODEL") or active_model()
+# TSK-DEL-1128：默认路径由 DSH_HOME 推导（缺省 ~/.dsh-02），不再硬编码绝对路径
+DSH_HOME = os.environ.get("DSH_HOME") or os.path.expanduser("~/.dsh-02")
 SESSION_GLOB = os.environ.get(
     "MEM_EXTRACT_SESSION_GLOB",
-    "/home/cx/.dsh-02/sessions/*/*/session.v4.jsonl.zstd",
+    os.path.join(DSH_HOME, "sessions", "*", "*", "session.v4.jsonl.zstd"),
 )
 MAX_TOKENS = int(os.environ.get("MEM_EXTRACT_MAX_TOKENS", "2000"))
 QUARANTINE_AFTER = int(os.environ.get("MEM_EXTRACT_QUARANTINE_AFTER", "4"))

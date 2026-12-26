@@ -18,10 +18,14 @@
    "cannot get property ... without inject" */
 export const inject = ["tools"];
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import zlib from "node:zlib";
 
 const OUT = "/home/cx/dptest/reviews-site/data/subagent-routes.json";
-const SESSIONS_ROOT = "/home/cx/.dsh-02/sessions";
+// TSK-DEL-1128：默认路径由 SESSIONS / DSH_HOME 环境变量推导（缺省 ~/.dsh-02），不硬编码绝对路径
+const SESSIONS_ROOT = process.env.SESSIONS
+  || path.join(process.env.DSH_HOME || path.join(os.homedir(), ".dsh-02"), "sessions");
 const FLUSH_MS = 5000;
 
 const routes = new Map();

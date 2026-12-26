@@ -4,6 +4,9 @@
 __pycache__/
 *.pyc
 node_modules/
+# TSK-DEL-1128：node_modules 软链（plugins/dsh-memory-mem0/node_modules -> DSH_HOME/profiles/web/node_modules）
+# 是符号链接不是目录，`node_modules/` 只匹配目录 ⇒ 单独按路径忽略；依赖安装归 scripts/init-runtime.sh
+plugins/dsh-memory-mem0/node_modules
 .DS_Store
 site/data/*.bak
 data/feishu-config.json

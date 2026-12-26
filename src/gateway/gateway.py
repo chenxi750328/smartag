@@ -31,7 +31,9 @@ import urllib.error
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("GATEWAY_PORT", "8100"))
-TOKEN_FILE = os.environ.get("GATEWAY_TOKEN_FILE", "/home/cx/.dsh-02/gateway-token")
+# TSK-DEL-1128：默认值由 DSH_HOME 推导（缺省 ~/.dsh-02），不再硬编码绝对路径；仍可用 GATEWAY_TOKEN_FILE 覆盖
+DSH_HOME = os.environ.get("DSH_HOME") or os.path.expanduser("~/.dsh-02")
+TOKEN_FILE = os.environ.get("GATEWAY_TOKEN_FILE") or os.path.join(DSH_HOME, "gateway-token")
 DS_KEY_FILE = os.environ.get("DS_KEY_FILE", "/home/cx/.dsh/.credentials.yaml")
 LOG = os.environ.get("GATEWAY_LOG", "/home/cx/dptest/reviews-site/data/gateway-log.jsonl")
 PROXY = os.environ.get("GATEWAY_UPSTREAM_PROXY", "")  # 如需走代理访问外网
