@@ -102,6 +102,34 @@ def main():
     b = subprocess.run(["bash", "-n", ip], capture_output=True, text=True)
     ck("三阶 init 脚本语法通过", b.returncode == 0, b.stderr[:200])
 
+    # ── 二阶（TSK-DEL-1128 AC0 返工）：依赖版本锁可复现 ──
+    rp = os.path.join(ROOT, "requirements.txt")
+    rtxt = open(rp, encoding="utf-8").read() if os.path.exists(rp) else ""
+    ck("二阶 requirements.txt 存在（依赖锁）", os.path.exists(rp))
+    for pin in ("mem0ai==2.2.1", "fastembed==0.9.1", "qdrant-client==1.20.0"):
+        ck("二阶 requirements.txt pin %s" % pin, pin in rtxt, rtxt[:160])
+    ck("二阶 init 脚本按 -r requirements.txt 安装（不再裸包名）",
+       '-r "$ROOT/requirements.txt"' in txt and "pip install -q --disable-pip-version-check mem0ai" not in txt)
+    ck("二阶 init 脚本有版本锁校验（与 requirements.txt 比对）", "requirements.txt 不一致" in txt)
+    ck("二阶 init 写查测试记录用 scope=private（不污染 shared 库）", txt.count('"scope": "private"') == 2)
+    # 已装版本与 pin 一致（生产 ~/.venvs/mem0）
+    vpy = os.path.expanduser("~/.venvs/mem0/bin/python")
+    if os.path.exists(vpy):
+        r = subprocess.run([vpy, "-c",
+                            "import importlib.metadata as m;"
+                            "print(m.version('mem0ai'), m.version('fastembed'), m.version('qdrant-client'))"],
+                           capture_output=True, text=True)
+        ck("二阶 已装版本与 pin 一致（mem0ai 2.2.1 / fastembed 0.9.1 / qdrant-client 1.20.0）",
+           r.stdout.strip() == "2.2.1 0.9.1 1.20.0", r.stdout + r.stderr)
+    else:
+        ck("二阶 已装 mem0 venv 存在（用于版本比对）", False, vpy)
+    # 二阶：真跑 init --check（走依赖/路径/版本锁全流程，不起服务）
+    e = dict(os.environ)
+    e.setdefault("DSH_HOME", os.path.expanduser("~/.dsh-02"))
+    c = subprocess.run(["bash", ip, "--check"], cwd=ROOT, env=e, capture_output=True, text=True, timeout=300)
+    ck("二阶 bash scripts/init-runtime.sh --check 真跑 rc=0", c.returncode == 0, (c.stdout + c.stderr)[-300:])
+    ck("二阶 init --check 输出含版本一致", "版本与 requirements.txt 一致" in (c.stdout or ""))
+
     print(f"\n结论：{'✅' if NG == 0 else '❌'} 通过 {OK} / 失败 {NG}")
     return 0 if NG == 0 else 1
 

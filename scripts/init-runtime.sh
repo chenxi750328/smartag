@@ -64,18 +64,40 @@ if [ -z "$PY" ]; then
   fi
 fi
 if [ ! -x "$PY" ]; then
-  say "未发现 mem0 venv，创建 $ROOT/.venv-mem0 并安装依赖（mem0ai fastembed qdrant-client）"
+  say "未发现 mem0 venv，创建 $ROOT/.venv-mem0 并按 requirements.txt 安装依赖（版本已锁）"
   python3 -m venv "$ROOT/.venv-mem0" || fail "venv 创建失败"
-  "$ROOT/.venv-mem0/bin/pip" install -q --disable-pip-version-check mem0ai fastembed qdrant-client \
-    || fail "pip 安装依赖失败（mem0ai/fastembed/qdrant-client）"
+  "$ROOT/.venv-mem0/bin/pip" install -q --disable-pip-version-check -r "$ROOT/requirements.txt" \
+    || fail "pip 安装依赖失败（pip install -r requirements.txt）"
   PY="$ROOT/.venv-mem0/bin/python"
 fi
 if ! "$PY" -c "import mem0, fastembed, qdrant_client" >/dev/null 2>&1; then
-  say "mem0 依赖不全，尝试 pip 安装（mem0ai fastembed qdrant-client）"
-  "$PY" -m pip install -q --disable-pip-version-check mem0ai fastembed qdrant-client \
-    || fail "pip 安装依赖失败（mem0ai/fastembed/qdrant-client）"
+  say "mem0 依赖不全，按 requirements.txt 安装（版本已锁）"
+  "$PY" -m pip install -q --disable-pip-version-check -r "$ROOT/requirements.txt" \
+    || fail "pip 安装依赖失败（pip install -r requirements.txt）"
 fi
-say "mem0 依赖齐：$PY"
+# TSK-DEL-1128 AC0：版本锁校验 —— 已装版本必须与 requirements.txt 的 pin 一致
+if ! "$PY" - "$ROOT/requirements.txt" <<'PYCHK'
+import sys, importlib.metadata as md
+bad = []
+for line in open(sys.argv[1], encoding="utf-8"):
+    line = line.split("#", 1)[0].strip()
+    if not line or "==" not in line:
+        continue
+    name, ver = line.split("==", 1)
+    try:
+        got = md.version(name.strip())
+    except Exception:
+        got = None
+    if got != ver.strip():
+        bad.append("%s 期望 %s 实际 %s" % (name.strip(), ver.strip(), got))
+if bad:
+    print("依赖版本与 requirements.txt 不一致：" + "; ".join(bad))
+    sys.exit(1)
+PYCHK
+then
+  fail "mem0 依赖版本与 requirements.txt 不一致（修：$PY -m pip install -r $ROOT/requirements.txt）"
+fi
+say "mem0 依赖齐且版本与 requirements.txt 一致：$PY"
 
 if [ "$CHECK_ONLY" = "1" ]; then
   say "--check 完成（未起服务）"
@@ -103,7 +125,7 @@ MARK="init-test-$(date +%Y%m%d%H%M%S)"
 ADD="$(python3 - "$BASE" "$MARK" <<'PY'
 import json, sys, urllib.request
 base, mark = sys.argv[1], sys.argv[2]
-payload = json.dumps({"text": "SmartAG init 自检记录 %s" % mark, "user_id": "smartag-init-test"}).encode()
+payload = json.dumps({"text": "SmartAG init 自检记录 %s" % mark, "user_id": "smartag-init-test", "scope": "private"}).encode()
 req = urllib.request.Request(base + "/add", data=payload, headers={"content-type": "application/json"})
 print(urllib.request.urlopen(req, timeout=60).read().decode())
 PY
@@ -114,7 +136,7 @@ say "写入成功：$ADD"
 SEARCH="$(python3 - "$BASE" "$MARK" <<'PY'
 import json, sys, urllib.request
 base, mark = sys.argv[1], sys.argv[2]
-payload = json.dumps({"query": "SmartAG init 自检记录 %s" % mark, "user_id": "smartag-init-test", "limit": 3}).encode()
+payload = json.dumps({"query": "SmartAG init 自检记录 %s" % mark, "user_id": "smartag-init-test", "scope": "private", "limit": 3}).encode()
 req = urllib.request.Request(base + "/search", data=payload, headers={"content-type": "application/json"})
 print(urllib.request.urlopen(req, timeout=60).read().decode())
 PY

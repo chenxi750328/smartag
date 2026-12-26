@@ -1,0 +1,5 @@
+# TSK-DEL-1128 AC0：mem0 运行依赖锁（与生产 ~/.venvs/mem0 实测同版本，2026-12-26）
+# 安装：pip install -r requirements.txt（scripts/init-runtime.sh 自动按本文件安装并校验版本）
+fastembed==0.9.1
+mem0ai==2.2.1
+qdrant-client==1.20.0

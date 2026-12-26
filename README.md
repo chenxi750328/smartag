@@ -44,9 +44,10 @@ tests/           41 个用例
 
 ```bash
 # 0. 干净 clone 初始化（TSK-DEL-1128）：建 node_modules 软链、DSH_HOME/sessions/token、
-#    装 mem0 依赖（venv）、起 mem0-api(8766)、写入并查询一条测试记录
+#    装 mem0 依赖（版本锁在 requirements.txt：mem0ai==2.2.1 / fastembed==0.9.1 / qdrant-client==1.20.0）、
+#    起 mem0-api(8766)、写入并查询一条测试记录（scope=private，不污染共享库）
 bash scripts/init-runtime.sh
-bash scripts/init-runtime.sh --check      # 只查依赖/路径，不起服务
+bash scripts/init-runtime.sh --check      # 只查依赖/路径/版本锁，不起服务
 python3 scripts/verify-runtime-paths.py   # 路径自检（缺哪个路径/环境变量逐条报，非零退出）
 
 # 1. 起网关（多后端路由）
