@@ -1,5 +1,7 @@
 # SmartAG — AG 路由、度量与编制管理
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 一个把「哪个 AG 用哪个模型跑哪条任务」做成**可度量、可验证**的系统。
 
 ## 为什么存在
